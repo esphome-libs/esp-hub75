@@ -1,0 +1,384 @@
+megazillo 64x32 3x2 zigzag     rot   0  RGB888 RGB    noise    de6dd4e1c5e4c7f0
+megazillo 64x32 3x2 zigzag     rot   0  RGB888 RGB    gradient ea00fdfc818e46ba
+megazillo 64x32 3x2 zigzag     rot   0  RGB888 RGB    clipped  a48bba5726b7db77
+megazillo 64x32 3x2 zigzag     rot   0  RGB888 BGR    noise    4fd92bfa38e17b84
+megazillo 64x32 3x2 zigzag     rot   0  RGB888 BGR    gradient 7774066de0ee5d72
+megazillo 64x32 3x2 zigzag     rot   0  RGB888 BGR    clipped  4b05e56fb0f3d76b
+megazillo 64x32 3x2 zigzag     rot   0  RGB888_32 BGR noise    8cca5c4701e45744
+megazillo 64x32 3x2 zigzag     rot   0  RGB888_32 BGR gradient 0f69e01906c23c72
+megazillo 64x32 3x2 zigzag     rot   0  RGB888_32 BGR clipped  1de52de7ac890c70
+megazillo 64x32 3x2 zigzag     rot   0  RGB565 BE     noise    215300cd85099820
+megazillo 64x32 3x2 zigzag     rot   0  RGB565 BE     gradient 44d07d31fb3c704b
+megazillo 64x32 3x2 zigzag     rot   0  RGB565 BE     clipped  484502abd1deeaa9
+megazillo 64x32 3x2 zigzag     rot  90  RGB888 RGB    noise    30e818c0ed3419b9
+megazillo 64x32 3x2 zigzag     rot  90  RGB888 RGB    gradient ad0324be5f0140ac
+megazillo 64x32 3x2 zigzag     rot  90  RGB888 RGB    clipped  38aa1d41707fda04
+megazillo 64x32 3x2 zigzag     rot  90  RGB888 BGR    noise    5e1ace9a74e64dc9
+megazillo 64x32 3x2 zigzag     rot  90  RGB888 BGR    gradient 46ed369130205d74
+megazillo 64x32 3x2 zigzag     rot  90  RGB888 BGR    clipped  7068bf06c6a86102
+megazillo 64x32 3x2 zigzag     rot  90  RGB888_32 BGR noise    004452bc30ce0c98
+megazillo 64x32 3x2 zigzag     rot  90  RGB888_32 BGR gradient 7b7fdd1247532358
+megazillo 64x32 3x2 zigzag     rot  90  RGB888_32 BGR clipped  f849732dff61a9e6
+megazillo 64x32 3x2 zigzag     rot  90  RGB565 BE     noise    ce19c82120393ae4
+megazillo 64x32 3x2 zigzag     rot  90  RGB565 BE     gradient 65012a6f43f7eb89
+megazillo 64x32 3x2 zigzag     rot  90  RGB565 BE     clipped  7c5793662da85584
+megazillo 64x32 3x2 zigzag     rot 180  RGB888 RGB    noise    5c2ca5b82a1aebb9
+megazillo 64x32 3x2 zigzag     rot 180  RGB888 RGB    gradient 9c796d11ee1f37fb
+megazillo 64x32 3x2 zigzag     rot 180  RGB888 RGB    clipped  f45e66c557a476a8
+megazillo 64x32 3x2 zigzag     rot 180  RGB888 BGR    noise    d5ff1323fbdadf27
+megazillo 64x32 3x2 zigzag     rot 180  RGB888 BGR    gradient 9682e155f77dcfb2
+megazillo 64x32 3x2 zigzag     rot 180  RGB888 BGR    clipped  97c71e9c92087be0
+megazillo 64x32 3x2 zigzag     rot 180  RGB888_32 BGR noise    4bb33255a8ab9a46
+megazillo 64x32 3x2 zigzag     rot 180  RGB888_32 BGR gradient bd5a088acb6bc86b
+megazillo 64x32 3x2 zigzag     rot 180  RGB888_32 BGR clipped  cb3d8d0cdcca711c
+megazillo 64x32 3x2 zigzag     rot 180  RGB565 BE     noise    1bc13128a92e2b33
+megazillo 64x32 3x2 zigzag     rot 180  RGB565 BE     gradient fed24dca859d4cd2
+megazillo 64x32 3x2 zigzag     rot 180  RGB565 BE     clipped  8f9b97e1fbfa72cc
+megazillo 64x32 3x2 zigzag     rot 270  RGB888 RGB    noise    46112d1ecefe6528
+megazillo 64x32 3x2 zigzag     rot 270  RGB888 RGB    gradient 4f2850d762adcf6f
+megazillo 64x32 3x2 zigzag     rot 270  RGB888 RGB    clipped  075ee6b94750d3fe
+megazillo 64x32 3x2 zigzag     rot 270  RGB888 BGR    noise    7482c82287192c77
+megazillo 64x32 3x2 zigzag     rot 270  RGB888 BGR    gradient 46eab9c0938bea23
+megazillo 64x32 3x2 zigzag     rot 270  RGB888 BGR    clipped  62824bb275968b70
+megazillo 64x32 3x2 zigzag     rot 270  RGB888_32 BGR noise    9c1091ff53f8a658
+megazillo 64x32 3x2 zigzag     rot 270  RGB888_32 BGR gradient c7036ce59bbb3afb
+megazillo 64x32 3x2 zigzag     rot 270  RGB888_32 BGR clipped  aec6ef143633913d
+megazillo 64x32 3x2 zigzag     rot 270  RGB565 BE     noise    e3feccf763f8b060
+megazillo 64x32 3x2 zigzag     rot 270  RGB565 BE     gradient 1cd53bd73ecb0af2
+megazillo 64x32 3x2 zigzag     rot 270  RGB565 BE     clipped  1c9ee4d245a65576
+single 64x32                   rot   0  RGB888 RGB    noise    3b7f703ead889221
+single 64x32                   rot   0  RGB888 RGB    gradient 187f8fbf04b63a89
+single 64x32                   rot   0  RGB888 RGB    clipped  e7d0b9a843579fe9
+single 64x32                   rot   0  RGB888 BGR    noise    2dbc236df4a968b2
+single 64x32                   rot   0  RGB888 BGR    gradient 5db110cb5b7ccd10
+single 64x32                   rot   0  RGB888 BGR    clipped  4dd819f82062bfbf
+single 64x32                   rot   0  RGB888_32 BGR noise    569d99e4d2614f2f
+single 64x32                   rot   0  RGB888_32 BGR gradient 739372ad224b3f05
+single 64x32                   rot   0  RGB888_32 BGR clipped  0546df9fb7e706ff
+single 64x32                   rot   0  RGB565 BE     noise    7d45c1ea7c17e23f
+single 64x32                   rot   0  RGB565 BE     gradient cebeebc45a9024f1
+single 64x32                   rot   0  RGB565 BE     clipped  515494890dd7cdfa
+single 64x32                   rot  90  RGB888 RGB    noise    eed666b690ce4c8d
+single 64x32                   rot  90  RGB888 RGB    gradient 47737488cdef9cb2
+single 64x32                   rot  90  RGB888 RGB    clipped  3fcf4475d650900e
+single 64x32                   rot  90  RGB888 BGR    noise    9361ca9422f29e70
+single 64x32                   rot  90  RGB888 BGR    gradient e317e7804d87fa8f
+single 64x32                   rot  90  RGB888 BGR    clipped  8c8bacfe8d3d2a94
+single 64x32                   rot  90  RGB888_32 BGR noise    da19e61815ff5f33
+single 64x32                   rot  90  RGB888_32 BGR gradient 2fd5cfa80cfd852e
+single 64x32                   rot  90  RGB888_32 BGR clipped  279c00ab9a32b13b
+single 64x32                   rot  90  RGB565 BE     noise    3a3af0e2c974656a
+single 64x32                   rot  90  RGB565 BE     gradient 7689c25057efc1b2
+single 64x32                   rot  90  RGB565 BE     clipped  f9d26c312c73895d
+single 64x32                   rot 180  RGB888 RGB    noise    44158d4dfe0034fe
+single 64x32                   rot 180  RGB888 RGB    gradient 42aafc8096bfb740
+single 64x32                   rot 180  RGB888 RGB    clipped  8f8848309d9fcfec
+single 64x32                   rot 180  RGB888 BGR    noise    f9a2aaecbf3ead36
+single 64x32                   rot 180  RGB888 BGR    gradient a21ac3c7f197f071
+single 64x32                   rot 180  RGB888 BGR    clipped  c6a8997ca9d7ba3d
+single 64x32                   rot 180  RGB888_32 BGR noise    21920243aa04e41f
+single 64x32                   rot 180  RGB888_32 BGR gradient fe7a00ed882d2f50
+single 64x32                   rot 180  RGB888_32 BGR clipped  be171341c1db8cc4
+single 64x32                   rot 180  RGB565 BE     noise    41ab82fc86099cc2
+single 64x32                   rot 180  RGB565 BE     gradient 7052caa7d0902ea3
+single 64x32                   rot 180  RGB565 BE     clipped  2c82bb6d4a4f837a
+single 64x32                   rot 270  RGB888 RGB    noise    2a9171f6594bd0ff
+single 64x32                   rot 270  RGB888 RGB    gradient 55211f11fb6897ec
+single 64x32                   rot 270  RGB888 RGB    clipped  6265ed3611d0f593
+single 64x32                   rot 270  RGB888 BGR    noise    040a6a9299800012
+single 64x32                   rot 270  RGB888 BGR    gradient 334afcf1741fc681
+single 64x32                   rot 270  RGB888 BGR    clipped  3c99ad12c6f013b3
+single 64x32                   rot 270  RGB888_32 BGR noise    3a8fec65b7123856
+single 64x32                   rot 270  RGB888_32 BGR gradient 8f23c2471e339f4c
+single 64x32                   rot 270  RGB888_32 BGR clipped  fdae451d2aa97c3b
+single 64x32                   rot 270  RGB565 BE     noise    6beb9601cb62b23f
+single 64x32                   rot 270  RGB565 BE     gradient 09d5ff61e33e1a39
+single 64x32                   rot 270  RGB565 BE     clipped  71311c7a873d6cb3
+chain 64x32 x3                 rot   0  RGB888 RGB    noise    55168cfa709c6fe6
+chain 64x32 x3                 rot   0  RGB888 RGB    gradient bdd72fb7d11f84dd
+chain 64x32 x3                 rot   0  RGB888 RGB    clipped  fde46678748e598a
+chain 64x32 x3                 rot   0  RGB888 BGR    noise    d044ca79c0400ac6
+chain 64x32 x3                 rot   0  RGB888 BGR    gradient 575ca8e10b42e7d1
+chain 64x32 x3                 rot   0  RGB888 BGR    clipped  ea2e0901219e91c4
+chain 64x32 x3                 rot   0  RGB888_32 BGR noise    878a91a8f6813705
+chain 64x32 x3                 rot   0  RGB888_32 BGR gradient c0246eacef03bbb5
+chain 64x32 x3                 rot   0  RGB888_32 BGR clipped  e905dc1194532026
+chain 64x32 x3                 rot   0  RGB565 BE     noise    07724aa0e9e408d8
+chain 64x32 x3                 rot   0  RGB565 BE     gradient fc45fa2608a27663
+chain 64x32 x3                 rot   0  RGB565 BE     clipped  0f4c8218dd87e48c
+chain 64x32 x3                 rot  90  RGB888 RGB    noise    7b3643ec7cfaaed7
+chain 64x32 x3                 rot  90  RGB888 RGB    gradient ae05c32fb4a41425
+chain 64x32 x3                 rot  90  RGB888 RGB    clipped  5dc2ee5e775dd55c
+chain 64x32 x3                 rot  90  RGB888 BGR    noise    bd5e88ad0426307b
+chain 64x32 x3                 rot  90  RGB888 BGR    gradient 3f7b4076602611dd
+chain 64x32 x3                 rot  90  RGB888 BGR    clipped  97ea37e29c358601
+chain 64x32 x3                 rot  90  RGB888_32 BGR noise    8e0d30e3b3334b77
+chain 64x32 x3                 rot  90  RGB888_32 BGR gradient 9429d4122d008e7d
+chain 64x32 x3                 rot  90  RGB888_32 BGR clipped  2fb1a0f19bca3373
+chain 64x32 x3                 rot  90  RGB565 BE     noise    76429c9433620969
+chain 64x32 x3                 rot  90  RGB565 BE     gradient 302a717a389102b4
+chain 64x32 x3                 rot  90  RGB565 BE     clipped  bb69160e75061499
+chain 64x32 x3                 rot 180  RGB888 RGB    noise    7eb4aa82623dc5ba
+chain 64x32 x3                 rot 180  RGB888 RGB    gradient 5cb8c6401267c525
+chain 64x32 x3                 rot 180  RGB888 RGB    clipped  f8f8e06065d69b57
+chain 64x32 x3                 rot 180  RGB888 BGR    noise    f8cd050f55a53c8d
+chain 64x32 x3                 rot 180  RGB888 BGR    gradient 29c2a68fb8c03dad
+chain 64x32 x3                 rot 180  RGB888 BGR    clipped  0830c09dffa665c0
+chain 64x32 x3                 rot 180  RGB888_32 BGR noise    3022c8d75ba44854
+chain 64x32 x3                 rot 180  RGB888_32 BGR gradient cf2d2ab9535d7dcd
+chain 64x32 x3                 rot 180  RGB888_32 BGR clipped  8d8f2ba7163fbe75
+chain 64x32 x3                 rot 180  RGB565 BE     noise    607431e9b5ec2237
+chain 64x32 x3                 rot 180  RGB565 BE     gradient f92e7d0b4902ec28
+chain 64x32 x3                 rot 180  RGB565 BE     clipped  5685311b3860875c
+chain 64x32 x3                 rot 270  RGB888 RGB    noise    0843912d0c9e3a43
+chain 64x32 x3                 rot 270  RGB888 RGB    gradient 51a58e39acf80ded
+chain 64x32 x3                 rot 270  RGB888 RGB    clipped  91da63aa46fc3feb
+chain 64x32 x3                 rot 270  RGB888 BGR    noise    c2515ac61e8635cf
+chain 64x32 x3                 rot 270  RGB888 BGR    gradient db45cda6c3d47709
+chain 64x32 x3                 rot 270  RGB888 BGR    clipped  9a2ec84da234f5ab
+chain 64x32 x3                 rot 270  RGB888_32 BGR noise    a688c84e698e1dd9
+chain 64x32 x3                 rot 270  RGB888_32 BGR gradient 60ef766e38e526fd
+chain 64x32 x3                 rot 270  RGB888_32 BGR clipped  75983261a47f7643
+chain 64x32 x3                 rot 270  RGB565 BE     noise    8d45d79552080d6a
+chain 64x32 x3                 rot 270  RGB565 BE     gradient df149676cbe43d35
+chain 64x32 x3                 rot 270  RGB565 BE     clipped  bf748d12b7a8ea23
+single 64x64                   rot   0  RGB888 RGB    noise    b81c2eb358bb516e
+single 64x64                   rot   0  RGB888 RGB    gradient c0cbe416be9159a2
+single 64x64                   rot   0  RGB888 RGB    clipped  cf2fb85aa350626b
+single 64x64                   rot   0  RGB888 BGR    noise    089be4e08fe89816
+single 64x64                   rot   0  RGB888 BGR    gradient 8c3e50c2a73ed7ca
+single 64x64                   rot   0  RGB888 BGR    clipped  f5e58ee246d3f957
+single 64x64                   rot   0  RGB888_32 BGR noise    64be49381d8be5d6
+single 64x64                   rot   0  RGB888_32 BGR gradient 55e46127e2518372
+single 64x64                   rot   0  RGB888_32 BGR clipped  e422ddc1c79d6aaa
+single 64x64                   rot   0  RGB565 BE     noise    70514d72317cd468
+single 64x64                   rot   0  RGB565 BE     gradient 448a65b31eb82961
+single 64x64                   rot   0  RGB565 BE     clipped  b2cd47533a2729b8
+single 64x64                   rot  90  RGB888 RGB    noise    118b55e515265e40
+single 64x64                   rot  90  RGB888 RGB    gradient b61be89c9e57caee
+single 64x64                   rot  90  RGB888 RGB    clipped  06648725eec8f2aa
+single 64x64                   rot  90  RGB888 BGR    noise    dd44296fab1baa08
+single 64x64                   rot  90  RGB888 BGR    gradient 2bba15d5a070dc43
+single 64x64                   rot  90  RGB888 BGR    clipped  0d8d9e708fa88fed
+single 64x64                   rot  90  RGB888_32 BGR noise    964ddff34eb36e14
+single 64x64                   rot  90  RGB888_32 BGR gradient bf3d13994be13e4a
+single 64x64                   rot  90  RGB888_32 BGR clipped  19e22ea6cfb1a183
+single 64x64                   rot  90  RGB565 BE     noise    b026b88aff328df5
+single 64x64                   rot  90  RGB565 BE     gradient 43f4d513d69fab50
+single 64x64                   rot  90  RGB565 BE     clipped  9c17b4c630f864b6
+single 64x64                   rot 180  RGB888 RGB    noise    3051c568d68ce932
+single 64x64                   rot 180  RGB888 RGB    gradient 02ac9d6b35dec66f
+single 64x64                   rot 180  RGB888 RGB    clipped  d5d79cd8fa21fcb1
+single 64x64                   rot 180  RGB888 BGR    noise    d986d082971803cf
+single 64x64                   rot 180  RGB888 BGR    gradient bf57aafdc60b112b
+single 64x64                   rot 180  RGB888 BGR    clipped  7350effc036462ee
+single 64x64                   rot 180  RGB888_32 BGR noise    0fb34c1ad3798773
+single 64x64                   rot 180  RGB888_32 BGR gradient ed77f0da7229f60f
+single 64x64                   rot 180  RGB888_32 BGR clipped  e1ad91d6d15b13bb
+single 64x64                   rot 180  RGB565 BE     noise    ada2aed1cc061614
+single 64x64                   rot 180  RGB565 BE     gradient 424d326f55383ec2
+single 64x64                   rot 180  RGB565 BE     clipped  0aeed36a63743c9a
+single 64x64                   rot 270  RGB888 RGB    noise    fb870d8ea8347d45
+single 64x64                   rot 270  RGB888 RGB    gradient 31b32bd6df1e15fb
+single 64x64                   rot 270  RGB888 RGB    clipped  a7f1e53f6fc71243
+single 64x64                   rot 270  RGB888 BGR    noise    6916bb8efa016ad0
+single 64x64                   rot 270  RGB888 BGR    gradient 8229f970d4513c96
+single 64x64                   rot 270  RGB888 BGR    clipped  108a448f0a8b4873
+single 64x64                   rot 270  RGB888_32 BGR noise    121ca5f86aef0efe
+single 64x64                   rot 270  RGB888_32 BGR gradient 8364cfc9984452fb
+single 64x64                   rot 270  RGB888_32 BGR clipped  a4a260cc25828fcb
+single 64x64                   rot 270  RGB565 BE     noise    e61178f82c862b39
+single 64x64                   rot 270  RGB565 BE     gradient a160f80f6efdb107
+single 64x64                   rot 270  RGB565 BE     clipped  e993eeb6a9caa4ab
+64x32 2x2 serpentine           rot   0  RGB888 RGB    noise    9f17fc1e79b291b1
+64x32 2x2 serpentine           rot   0  RGB888 RGB    gradient 25f916aa3473972a
+64x32 2x2 serpentine           rot   0  RGB888 RGB    clipped  6e4a412e1d349fdf
+64x32 2x2 serpentine           rot   0  RGB888 BGR    noise    be314addfaa4c781
+64x32 2x2 serpentine           rot   0  RGB888 BGR    gradient 0dcfb0ded94e7be6
+64x32 2x2 serpentine           rot   0  RGB888 BGR    clipped  b63639fe66deeace
+64x32 2x2 serpentine           rot   0  RGB888_32 BGR noise    80df2cf75a1c357d
+64x32 2x2 serpentine           rot   0  RGB888_32 BGR gradient 2fc6d8deb87df4c2
+64x32 2x2 serpentine           rot   0  RGB888_32 BGR clipped  8d6e7233e8319424
+64x32 2x2 serpentine           rot   0  RGB565 BE     noise    9bf74aacf1c2b41d
+64x32 2x2 serpentine           rot   0  RGB565 BE     gradient 047112fead1a3a54
+64x32 2x2 serpentine           rot   0  RGB565 BE     clipped  2f9992b7d58828b2
+64x32 2x2 serpentine           rot  90  RGB888 RGB    noise    790e967f87e18e9d
+64x32 2x2 serpentine           rot  90  RGB888 RGB    gradient b1fb50b04f3ab689
+64x32 2x2 serpentine           rot  90  RGB888 RGB    clipped  ebcea31a34721779
+64x32 2x2 serpentine           rot  90  RGB888 BGR    noise    6fd9ee5524ac957a
+64x32 2x2 serpentine           rot  90  RGB888 BGR    gradient 2c1d69e817c3660c
+64x32 2x2 serpentine           rot  90  RGB888 BGR    clipped  59e3ded9bc5ce939
+64x32 2x2 serpentine           rot  90  RGB888_32 BGR noise    fec00b2bdd3ae745
+64x32 2x2 serpentine           rot  90  RGB888_32 BGR gradient 4374acd0c8312829
+64x32 2x2 serpentine           rot  90  RGB888_32 BGR clipped  c7004b8fe7c32bb0
+64x32 2x2 serpentine           rot  90  RGB565 BE     noise    b3d4d483889e8e43
+64x32 2x2 serpentine           rot  90  RGB565 BE     gradient a7bc2dd88adbb5a1
+64x32 2x2 serpentine           rot  90  RGB565 BE     clipped  900872674ccf68ee
+64x32 2x2 serpentine           rot 180  RGB888 RGB    noise    17dd66b7ef919376
+64x32 2x2 serpentine           rot 180  RGB888 RGB    gradient 696ca4eef8b9cfba
+64x32 2x2 serpentine           rot 180  RGB888 RGB    clipped  2c1f1abc2642c3e0
+64x32 2x2 serpentine           rot 180  RGB888 BGR    noise    389c534b627b9fbb
+64x32 2x2 serpentine           rot 180  RGB888 BGR    gradient 7b299eb705098692
+64x32 2x2 serpentine           rot 180  RGB888 BGR    clipped  b3ef5757dce8b954
+64x32 2x2 serpentine           rot 180  RGB888_32 BGR noise    8133e687ec4936f6
+64x32 2x2 serpentine           rot 180  RGB888_32 BGR gradient 501d426a13a10526
+64x32 2x2 serpentine           rot 180  RGB888_32 BGR clipped  80a9aa22b1fbe999
+64x32 2x2 serpentine           rot 180  RGB565 BE     noise    d6f840e651038b29
+64x32 2x2 serpentine           rot 180  RGB565 BE     gradient b3cebec5c240c5c8
+64x32 2x2 serpentine           rot 180  RGB565 BE     clipped  0f17ae105ed96b3e
+64x32 2x2 serpentine           rot 270  RGB888 RGB    noise    2450a3489eefaa0e
+64x32 2x2 serpentine           rot 270  RGB888 RGB    gradient 12ff47c021fa14f5
+64x32 2x2 serpentine           rot 270  RGB888 RGB    clipped  7e6d9ea429cd9e93
+64x32 2x2 serpentine           rot 270  RGB888 BGR    noise    b0d5b384f2b27dd8
+64x32 2x2 serpentine           rot 270  RGB888 BGR    gradient b424fcc417f69694
+64x32 2x2 serpentine           rot 270  RGB888 BGR    clipped  2f086e91686d1f0e
+64x32 2x2 serpentine           rot 270  RGB888_32 BGR noise    4ac31552930d24b7
+64x32 2x2 serpentine           rot 270  RGB888_32 BGR gradient 447e9bca74e58aa1
+64x32 2x2 serpentine           rot 270  RGB888_32 BGR clipped  23113314bc6cb13a
+64x32 2x2 serpentine           rot 270  RGB565 BE     noise    ca51e14732b43bb0
+64x32 2x2 serpentine           rot 270  RGB565 BE     gradient c54f8280a68ca4d5
+64x32 2x2 serpentine           rot 270  RGB565 BE     clipped  4ac3c61f93a1454c
+64x32 2x2 bottom-right zigzag  rot   0  RGB888 RGB    noise    392b720937b5e090
+64x32 2x2 bottom-right zigzag  rot   0  RGB888 RGB    gradient 8bbaa4043b8488f2
+64x32 2x2 bottom-right zigzag  rot   0  RGB888 RGB    clipped  49122b824790a085
+64x32 2x2 bottom-right zigzag  rot   0  RGB888 BGR    noise    4b7157ac510ca216
+64x32 2x2 bottom-right zigzag  rot   0  RGB888 BGR    gradient 1ddcfe92932a3bfe
+64x32 2x2 bottom-right zigzag  rot   0  RGB888 BGR    clipped  e6c2b255720f0a96
+64x32 2x2 bottom-right zigzag  rot   0  RGB888_32 BGR noise    98a316b43906f891
+64x32 2x2 bottom-right zigzag  rot   0  RGB888_32 BGR gradient fe5c81b50ddad80a
+64x32 2x2 bottom-right zigzag  rot   0  RGB888_32 BGR clipped  e485d2dd28c81c64
+64x32 2x2 bottom-right zigzag  rot   0  RGB565 BE     noise    872a5ee3adc94051
+64x32 2x2 bottom-right zigzag  rot   0  RGB565 BE     gradient d92157566941d2b7
+64x32 2x2 bottom-right zigzag  rot   0  RGB565 BE     clipped  99b35759c7a5cbc8
+64x32 2x2 bottom-right zigzag  rot  90  RGB888 RGB    noise    22b327e7ea680b7c
+64x32 2x2 bottom-right zigzag  rot  90  RGB888 RGB    gradient 21e8a1cba6a1ba6d
+64x32 2x2 bottom-right zigzag  rot  90  RGB888 RGB    clipped  7b45ffc9cf9b5324
+64x32 2x2 bottom-right zigzag  rot  90  RGB888 BGR    noise    66f7763218b040b5
+64x32 2x2 bottom-right zigzag  rot  90  RGB888 BGR    gradient 2b38fb46288dc9b0
+64x32 2x2 bottom-right zigzag  rot  90  RGB888 BGR    clipped  6439c29dc6e5517d
+64x32 2x2 bottom-right zigzag  rot  90  RGB888_32 BGR noise    dd0085168a663fcc
+64x32 2x2 bottom-right zigzag  rot  90  RGB888_32 BGR gradient 1426b12d9a7e3729
+64x32 2x2 bottom-right zigzag  rot  90  RGB888_32 BGR clipped  267b99f950c125ec
+64x32 2x2 bottom-right zigzag  rot  90  RGB565 BE     noise    4705a06d6b0dd042
+64x32 2x2 bottom-right zigzag  rot  90  RGB565 BE     gradient 0eaf745630ef3c17
+64x32 2x2 bottom-right zigzag  rot  90  RGB565 BE     clipped  62edcf292b5223aa
+64x32 2x2 bottom-right zigzag  rot 180  RGB888 RGB    noise    b01e2bafc871b6ad
+64x32 2x2 bottom-right zigzag  rot 180  RGB888 RGB    gradient a0fe40afde42f73b
+64x32 2x2 bottom-right zigzag  rot 180  RGB888 RGB    clipped  90d9cc6a2a2d81a8
+64x32 2x2 bottom-right zigzag  rot 180  RGB888 BGR    noise    ee0227a3e684b83c
+64x32 2x2 bottom-right zigzag  rot 180  RGB888 BGR    gradient de1d60cc46b3d832
+64x32 2x2 bottom-right zigzag  rot 180  RGB888 BGR    clipped  a4c85a4fd12056cc
+64x32 2x2 bottom-right zigzag  rot 180  RGB888_32 BGR noise    cd1787fbaa7f6ce3
+64x32 2x2 bottom-right zigzag  rot 180  RGB888_32 BGR gradient ed8194aa35bbd523
+64x32 2x2 bottom-right zigzag  rot 180  RGB888_32 BGR clipped  3912e7e35a4d7cfa
+64x32 2x2 bottom-right zigzag  rot 180  RGB565 BE     noise    05d8c9d71516d1c8
+64x32 2x2 bottom-right zigzag  rot 180  RGB565 BE     gradient 0331b11ab0b3e85a
+64x32 2x2 bottom-right zigzag  rot 180  RGB565 BE     clipped  341869551ea0e139
+64x32 2x2 bottom-right zigzag  rot 270  RGB888 RGB    noise    863d4b1e6f84183b
+64x32 2x2 bottom-right zigzag  rot 270  RGB888 RGB    gradient d1961fdfeab0085f
+64x32 2x2 bottom-right zigzag  rot 270  RGB888 RGB    clipped  779b1030d042fee8
+64x32 2x2 bottom-right zigzag  rot 270  RGB888 BGR    noise    315271c3c814be70
+64x32 2x2 bottom-right zigzag  rot 270  RGB888 BGR    gradient ea282a5639ddbe96
+64x32 2x2 bottom-right zigzag  rot 270  RGB888 BGR    clipped  6656e7f6752686c6
+64x32 2x2 bottom-right zigzag  rot 270  RGB888_32 BGR noise    9d4c9bebaea59404
+64x32 2x2 bottom-right zigzag  rot 270  RGB888_32 BGR gradient fd5b2aad76005d07
+64x32 2x2 bottom-right zigzag  rot 270  RGB888_32 BGR clipped  6e6f40fcb4202177
+64x32 2x2 bottom-right zigzag  rot 270  RGB565 BE     noise    974f15b79a84c2fc
+64x32 2x2 bottom-right zigzag  rot 270  RGB565 BE     gradient c6f6acbc11209c44
+64x32 2x2 bottom-right zigzag  rot 270  RGB565 BE     clipped  361651295ac523d0
+32x16 1/4 scan                 rot   0  RGB888 RGB    noise    d7f73154ec9d2fab
+32x16 1/4 scan                 rot   0  RGB888 RGB    gradient 9e97b8b051360fe7
+32x16 1/4 scan                 rot   0  RGB888 RGB    clipped  e11421f4485cddc3
+32x16 1/4 scan                 rot   0  RGB888 BGR    noise    cb2697be7c483b37
+32x16 1/4 scan                 rot   0  RGB888 BGR    gradient 55f06e4d9cc77f0b
+32x16 1/4 scan                 rot   0  RGB888 BGR    clipped  45aa4fa4824f0827
+32x16 1/4 scan                 rot   0  RGB888_32 BGR noise    7a93f10c40713719
+32x16 1/4 scan                 rot   0  RGB888_32 BGR gradient 7f13eb30bdfd0237
+32x16 1/4 scan                 rot   0  RGB888_32 BGR clipped  ec93e482a0691801
+32x16 1/4 scan                 rot   0  RGB565 BE     noise    8ca25c47fde14c7b
+32x16 1/4 scan                 rot   0  RGB565 BE     gradient 9327f2c18b3abbc6
+32x16 1/4 scan                 rot   0  RGB565 BE     clipped  aaba54230db3fd7f
+32x16 1/4 scan                 rot  90  RGB888 RGB    noise    8fef2e323fd995d1
+32x16 1/4 scan                 rot  90  RGB888 RGB    gradient c01e6031a9d18445
+32x16 1/4 scan                 rot  90  RGB888 RGB    clipped  a71d476c81fa71e1
+32x16 1/4 scan                 rot  90  RGB888 BGR    noise    6a12059b607fc416
+32x16 1/4 scan                 rot  90  RGB888 BGR    gradient 100d73137f067b48
+32x16 1/4 scan                 rot  90  RGB888 BGR    clipped  7e4a2b5184d63780
+32x16 1/4 scan                 rot  90  RGB888_32 BGR noise    1c50694c47942f1a
+32x16 1/4 scan                 rot  90  RGB888_32 BGR gradient f19c7a323ac780c5
+32x16 1/4 scan                 rot  90  RGB888_32 BGR clipped  c9b50ef1c99b9d9d
+32x16 1/4 scan                 rot  90  RGB565 BE     noise    8f2865920612df46
+32x16 1/4 scan                 rot  90  RGB565 BE     gradient ec8855ec9e14a31b
+32x16 1/4 scan                 rot  90  RGB565 BE     clipped  ae4b8064c766ac5d
+32x16 1/4 scan                 rot 180  RGB888 RGB    noise    c537f82519a424b1
+32x16 1/4 scan                 rot 180  RGB888 RGB    gradient e1ea535ab81aa2c1
+32x16 1/4 scan                 rot 180  RGB888 RGB    clipped  b8d0a521d082801b
+32x16 1/4 scan                 rot 180  RGB888 BGR    noise    e02fdf7f92922c2a
+32x16 1/4 scan                 rot 180  RGB888 BGR    gradient d6062b402fc12238
+32x16 1/4 scan                 rot 180  RGB888 BGR    clipped  4c06e7b438594f92
+32x16 1/4 scan                 rot 180  RGB888_32 BGR noise    ad7094b9726a2e78
+32x16 1/4 scan                 rot 180  RGB888_32 BGR gradient 6cfb08c81810e769
+32x16 1/4 scan                 rot 180  RGB888_32 BGR clipped  ac92a3e4c92b0026
+32x16 1/4 scan                 rot 180  RGB565 BE     noise    d1ede227d9d57461
+32x16 1/4 scan                 rot 180  RGB565 BE     gradient 9224fe2ff9a02894
+32x16 1/4 scan                 rot 180  RGB565 BE     clipped  c391682e98443f4a
+32x16 1/4 scan                 rot 270  RGB888 RGB    noise    b1928fecf83189c0
+32x16 1/4 scan                 rot 270  RGB888 RGB    gradient fc344df7f7e52f96
+32x16 1/4 scan                 rot 270  RGB888 RGB    clipped  a7c5d3a3382c1ea3
+32x16 1/4 scan                 rot 270  RGB888 BGR    noise    46bf2fc26f55674f
+32x16 1/4 scan                 rot 270  RGB888 BGR    gradient d68eec3c3fb50d07
+32x16 1/4 scan                 rot 270  RGB888 BGR    clipped  13a3039831b26493
+32x16 1/4 scan                 rot 270  RGB888_32 BGR noise    deb2f531545a2725
+32x16 1/4 scan                 rot 270  RGB888_32 BGR gradient 99878d8a78f8e1aa
+32x16 1/4 scan                 rot 270  RGB888_32 BGR clipped  7e252b90a1956b33
+32x16 1/4 scan                 rot 270  RGB565 BE     noise    654f4aca0cc73e10
+32x16 1/4 scan                 rot 270  RGB565 BE     gradient 618cb259e09a890a
+32x16 1/4 scan                 rot 270  RGB565 BE     clipped  3f13ccb4cca291cb
+64x32 1/8 interleaved          rot   0  RGB888 RGB    noise    25d1b9cce504b55b
+64x32 1/8 interleaved          rot   0  RGB888 RGB    gradient d6b937069c31132d
+64x32 1/8 interleaved          rot   0  RGB888 RGB    clipped  ba80b40bb2f29061
+64x32 1/8 interleaved          rot   0  RGB888 BGR    noise    dd3d43ed58e199bc
+64x32 1/8 interleaved          rot   0  RGB888 BGR    gradient c7b91793be260891
+64x32 1/8 interleaved          rot   0  RGB888 BGR    clipped  158dcbf70c789ea7
+64x32 1/8 interleaved          rot   0  RGB888_32 BGR noise    121e0a03548df553
+64x32 1/8 interleaved          rot   0  RGB888_32 BGR gradient 05bf8abe8ae328ed
+64x32 1/8 interleaved          rot   0  RGB888_32 BGR clipped  4e6d1f2d1e1612d1
+64x32 1/8 interleaved          rot   0  RGB565 BE     noise    84302c44b3ce1b27
+64x32 1/8 interleaved          rot   0  RGB565 BE     gradient 62ee3255b0c309bb
+64x32 1/8 interleaved          rot   0  RGB565 BE     clipped  f34b3fecec6b4d7f
+64x32 1/8 interleaved          rot  90  RGB888 RGB    noise    88c0df4ccebe4d84
+64x32 1/8 interleaved          rot  90  RGB888 RGB    gradient 1791267ff7851c62
+64x32 1/8 interleaved          rot  90  RGB888 RGB    clipped  db53a1542088dc77
+64x32 1/8 interleaved          rot  90  RGB888 BGR    noise    91ad78e59044811f
+64x32 1/8 interleaved          rot  90  RGB888 BGR    gradient 96fa50e167e2377b
+64x32 1/8 interleaved          rot  90  RGB888 BGR    clipped  b020e98a1694bb05
+64x32 1/8 interleaved          rot  90  RGB888_32 BGR noise    2443fed570361c30
+64x32 1/8 interleaved          rot  90  RGB888_32 BGR gradient 573f5c174c2e3ed2
+64x32 1/8 interleaved          rot  90  RGB888_32 BGR clipped  71a0441f99fc50ea
+64x32 1/8 interleaved          rot  90  RGB565 BE     noise    449bdd5ace275b32
+64x32 1/8 interleaved          rot  90  RGB565 BE     gradient 7c19fc18f1cf6c41
+64x32 1/8 interleaved          rot  90  RGB565 BE     clipped  efa61a49c08a0df6
+64x32 1/8 interleaved          rot 180  RGB888 RGB    noise    894cf54839a4b1c8
+64x32 1/8 interleaved          rot 180  RGB888 RGB    gradient 6633dff960c3efe1
+64x32 1/8 interleaved          rot 180  RGB888 RGB    clipped  cefc1296af870993
+64x32 1/8 interleaved          rot 180  RGB888 BGR    noise    5aa08bb716cc84a2
+64x32 1/8 interleaved          rot 180  RGB888 BGR    gradient f739fa7f0e7b295d
+64x32 1/8 interleaved          rot 180  RGB888 BGR    clipped  e4669682ef8a727b
+64x32 1/8 interleaved          rot 180  RGB888_32 BGR noise    613d905622d804b1
+64x32 1/8 interleaved          rot 180  RGB888_32 BGR gradient a64ff674afc47631
+64x32 1/8 interleaved          rot 180  RGB888_32 BGR clipped  a8fdcfc8877f3139
+64x32 1/8 interleaved          rot 180  RGB565 BE     noise    e86317c76fb01cf8
+64x32 1/8 interleaved          rot 180  RGB565 BE     gradient 000ff31172bc2508
+64x32 1/8 interleaved          rot 180  RGB565 BE     clipped  2ccc3b87324358e9
+64x32 1/8 interleaved          rot 270  RGB888 RGB    noise    e682d5df017edc0a
+64x32 1/8 interleaved          rot 270  RGB888 RGB    gradient 92a92215644ad2ab
+64x32 1/8 interleaved          rot 270  RGB888 RGB    clipped  2ca827fb158b77eb
+64x32 1/8 interleaved          rot 270  RGB888 BGR    noise    fd53ef0c6772ece4
+64x32 1/8 interleaved          rot 270  RGB888 BGR    gradient 61849a59c7240c26
+64x32 1/8 interleaved          rot 270  RGB888 BGR    clipped  9e93120136095133
+64x32 1/8 interleaved          rot 270  RGB888_32 BGR noise    6c90aa456c3c62f9
+64x32 1/8 interleaved          rot 270  RGB888_32 BGR gradient de4168be98cce12f
+64x32 1/8 interleaved          rot 270  RGB888_32 BGR clipped  6e83acc653799a2b
+64x32 1/8 interleaved          rot 270  RGB565 BE     noise    b470ad4dd7dd4787
+64x32 1/8 interleaved          rot 270  RGB565 BE     gradient dcc89d7869239de4
+64x32 1/8 interleaved          rot 270  RGB565 BE     clipped  32a3ec480edfa0db
