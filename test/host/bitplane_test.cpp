@@ -1,14 +1,16 @@
 // Host test of the GDMA backend's drawing: the reference conversion (reference_draw.h, v0.4.0 verbatim) run on a set
 // of panel geometries, rotations, pixel formats and images, from buffers full of pseudo-random control bits (a
 // conversion must keep every bit it does not own). Prints a digest of the buffers per case: the witness
-// (witness.txt). Run: make check (compare with the witness), make witness (write it again: only on the release the
-// reference stands for).
+// (witness.txt). Each whole frame is also drawn by GdmaFrameWriter from the same buffers: its bytes must be the
+// reference's, all of them. Run: make check (compare with the witness), make witness (write it again: only on the
+// release the reference stands for).
 #include <cstdio>
 #include <cstring>
 #include <string>
 #include <vector>
 
 #include "reference_draw.h"
+#include "platforms/gdma/gdma_frame_writer.h"
 
 using namespace hub75;
 
@@ -81,9 +83,43 @@ std::vector<uint8_t> image(int w, int h, int stride, bool noise, uint32_t seed) 
   return pixels;
 }
 
+// The whole frame by GdmaFrameWriter, from the same starting bytes as the reference: the slots found as draw_pixels()
+// finds them (gdma_dma.cpp builds its map the same way)
+bool fast_matches(const Hub75Config &config, const std::vector<uint8_t> &start, const std::vector<uint8_t> &expected,
+                  const std::vector<uint8_t> &pixels, uint16_t width, uint16_t height, const Format &f) {
+  ReferenceTarget fast(config);
+  fast.active() = start;
+  const bool identity =
+      fast.rotation_ == Hub75Rotation::ROTATE_0 && !fast.needs_layout_remap_ && !fast.needs_scan_remap_;
+  GdmaFrameWriter writer;
+  const bool built = writer.build(
+      fast.rotation_, width, height, fast.num_rows_, fast.dma_width_, fast.bit_depth_, [&](uint16_t x, uint16_t y) {
+        return GdmaFrameWriter::slot_of(x, y, identity, fast.num_rows_, [&](uint16_t px, uint16_t py) {
+          return ReferenceTarget::transform(px, py, fast.rotation_, fast.needs_layout_remap_, fast.needs_scan_remap_,
+                                            fast.layout_, fast.scan_geometry_, fast.panel_width_, fast.panel_height_,
+                                            fast.layout_rows_, fast.layout_cols_, fast.virtual_width_,
+                                            fast.virtual_height_, fast.dma_width_, fast.num_rows_);
+        });
+      });
+  if (!built || !writer.serves(fast.rotation_, width, height, fast.bit_depth_)) {
+    std::fprintf(stderr, "  the writer does not serve this geometry\n");
+    return false;
+  }
+  writer.write(fast.row_buffers_[fast.active_idx_], pixels.data(), f.format, f.order, f.big_endian, fast.lut_);
+  const std::vector<uint8_t> &got = fast.active();
+  for (size_t i = 0; i < got.size(); i++) {
+    if (got[i] != expected[i]) {
+      std::fprintf(stderr, "  byte %zu of %zu: 0x%02x, the reference 0x%02x\n", i, got.size(), got[i], expected[i]);
+      return false;
+    }
+  }
+  return true;
+}
+
 }  // namespace
 
 int main() {
+  int failures = 0;
   int cases = 0;
   for (const Geometry &g : kGeometries) {
     for (Hub75Rotation rotation : kRotations) {
@@ -103,6 +139,7 @@ int main() {
           for (uint8_t &byte : target.active())
             byte = uint8_t(control.next());
           const uint64_t before = fnv1a(target.active());
+          const std::vector<uint8_t> start = target.active();
           const uint16_t width =
               RotationTransform::get_rotated_width(target.virtual_width_, target.virtual_height_, rotation);
           const uint16_t height =
@@ -111,6 +148,11 @@ int main() {
           if (kind < 2) {
             const auto pixels = image(width, height, f.stride, kind == 0, 1234u + cases);
             reference_draw_pixels(target, 0, 0, width, height, pixels.data(), f.format, f.order, f.big_endian);
+            if (!fast_matches(config, start, target.active(), pixels, width, height, f)) {
+              std::fprintf(stderr, "FAST DIFFERS: %s rot %d %s %s\n", g.name, int(rotation), f.name,
+                           kind == 0 ? "noise" : "gradient");
+              failures++;
+            }
           } else {
             const int w = width / 2 + 7, h = height / 2 + 3;
             const auto pixels = image(w, h, f.stride, true, 99u + cases);
@@ -131,6 +173,6 @@ int main() {
       }
     }
   }
-  std::fprintf(stderr, "%d cases\n", cases);
-  return 0;
+  std::fprintf(stderr, "%d cases, %d whole frames of the fast writer differ\n", cases, failures);
+  return failures == 0 ? 0 : 1;
 }

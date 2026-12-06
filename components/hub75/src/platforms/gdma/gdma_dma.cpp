@@ -601,6 +601,28 @@ HUB75_IRAM void GdmaDma::draw_pixels(uint16_t x, uint16_t y, uint16_t w, uint16_
     return;
   }
 
+  // A whole frame: in the order of the buffers, from a map of the slots built once per geometry (the same words as
+  // the pixel loop below, gdma_frame_writer.h)
+  if (x == 0 && y == 0 && w == rotated_width && h == rotated_height) {
+    if (!frame_writer_.knows(rotation_, w, h, bit_depth_)) {
+      const bool identity = (rotation_ == Hub75Rotation::ROTATE_0) && !needs_layout_remap_ && !needs_scan_remap_;
+      frame_writer_.build(rotation_, w, h, num_rows_, dma_width_, bit_depth_, [&](uint16_t px, uint16_t py) {
+        return GdmaFrameWriter::slot_of(px, py, identity, num_rows_, [&](uint16_t tx, uint16_t ty) {
+          return transform_coordinate(tx, ty, rotation_, needs_layout_remap_, needs_scan_remap_, layout_,
+                                      scan_geometry_, panel_width_, panel_height_, layout_rows_, layout_cols_,
+                                      virtual_width_, virtual_height_, dma_width_, num_rows_);
+        });
+      });
+    }
+    if (frame_writer_.serves(rotation_, w, h, bit_depth_)) {
+      frame_writer_.write(target_buffers, buffer, format, color_order, big_endian, lut_);
+      if (!config_.double_buffer) {
+        flush_cache_to_dma(active_idx_);
+      }
+      return;
+    }
+  }
+
   // Source rows stay buffer-width apart however the draw is clipped
   const uint16_t source_width = w;
 
