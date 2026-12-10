@@ -194,6 +194,7 @@ For architecture, platform specifics, and advanced topics, see [docs/](docs/):
 ## Used By
 
 - **[ESPHome](https://esphome.io/)** - Built-in [`hub75` display component](https://esphome.io/components/display/hub75.html) (2025.12+)
+- **[Game Day Scoreboard](https://github.com/gameday-scoreboard/gameday-scoreboard)** - Standalone sports scoreboard firmware for ESP32-S3 HUB75 panels, built on ESPHome's `hub75` component
 - **[Tronbyt](https://github.com/tronbyt/firmware-esp32)** - A community supported firmware for the Tidbyt hardware (1.5.0+)
 
 ## References
