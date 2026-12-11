@@ -1,6 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Stuart Parmenter
 // SPDX-License-Identifier: MIT
 
+// Only compile for chips with PARLIO peripheral (ESP32-P4, ESP32-C6, etc.)
+
+#include <sdkconfig.h>
+#include <esp_idf_version.h>
+#include <soc/soc_caps.h>  // For SOC_PARLIO_SUPPORTED and SOC_PARLIO_TX_CLK_SUPPORT_GATING
+
+#ifdef SOC_PARLIO_SUPPORTED
+
 #include "parlio_stream_dma.h"
 #include "../../color/color_convert.h"
 #include <algorithm>
@@ -9,7 +17,6 @@
 #include <driver/gpio.h>
 #include <esp_clk_tree.h>
 #include <esp_heap_caps.h>
-#include <esp_idf_version.h>
 #include <esp_log.h>
 #include <esp_rom_gpio.h>
 #include <hal/parlio_ll.h>
@@ -610,3 +617,5 @@ void ParlioStreamDma::fill(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint8
 }
 
 }  // namespace hub75
+
+#endif
