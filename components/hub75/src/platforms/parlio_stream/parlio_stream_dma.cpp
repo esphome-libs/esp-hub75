@@ -7,7 +7,7 @@
 #include <esp_idf_version.h>
 #include <soc/soc_caps.h>  // For SOC_PARLIO_SUPPORTED and SOC_PARLIO_TX_CLK_SUPPORT_GATING
 
-#ifdef SOC_PARLIO_SUPPORTED
+#if defined(SOC_PARLIO_SUPPORTED) && defined(HUB75_PLATFORM_ESP32C6)
 
 #include "parlio_stream_dma.h"
 #include "../../color/color_convert.h"
