@@ -47,34 +47,17 @@ class GdmaFrameWriter {
     }
   }
 
-  // Where a pixel lands in the DMA buffers: its column (word) in each bit plane, its row buffer, and which half of
-  // the panel (R2/G2/B2 bits rather than R1/G1/B1).
-  struct Slot {
-    uint16_t column, row;
-    bool is_lower;
-  };
-
   // Deepest bit planes served: one byte of a spread value per plane
   static constexpr int MAX_BIT_DEPTH = 8;
 
-  // The Slot of the pixel (x, y) as draw_pixels() finds it: by its shortcut when nothing is rotated or remapped
-  // (`identity`), by the full transform otherwise (transform(x, y) -> PlatformDma::TransformedCoords).
+  // Builds the map for a frame of width x height pixels. transform(x, y) is the backend's
+  // PlatformDma::transform_coordinate: where each pixel lands (its column, row buffer and half), as draw_pixels()
+  // finds it. The map is built once per geometry, so it skips draw_pixels()'s shortcut for an unrotated, unremapped
+  // display, which gives the same slots. False (and nothing served) when this writer cannot serve the geometry: then
+  // draw_pixels() keeps its own way.
   template<typename Transform>
-  static Slot slot_of(uint16_t x, uint16_t y, bool identity, uint16_t num_rows, Transform transform) {
-    if (identity) {
-      return y < num_rows ? Slot{.column = x, .row = y, .is_lower = false}
-                          : Slot{.column = x, .row = uint16_t(y - num_rows), .is_lower = true};
-    }
-    const auto coords = transform(x, y);
-    return {.column = coords.x, .row = coords.row, .is_lower = coords.is_lower};
-  }
-
-  // Builds the map for a frame of width x height pixels; slot_of(x, y) returns the Slot of a pixel, as draw_pixels()
-  // computes it. False (and nothing served) when this writer cannot serve the geometry: then draw_pixels() keeps
-  // its own way.
-  template<typename SlotOf>
   bool build(Hub75Rotation rotation, uint16_t width, uint16_t height, uint16_t num_rows, uint16_t dma_width,
-             int bit_depth, SlotOf slot_of) {
+             int bit_depth, Transform transform) {
     ready_ = false;
     known_ = true;  // tried for this geometry, served or not: not tried again at every frame
     rotation_ = rotation;
@@ -97,11 +80,11 @@ class GdmaFrameWriter {
     std::fill(map_.get(), map_.get() + slots, NONE);
     for (uint16_t y = 0; y < height; y++) {
       for (uint16_t x = 0; x < width; x++) {
-        const Slot slot = slot_of(x, y);
-        if (slot.row >= num_rows || slot.column >= dma_width)
+        const auto slot = transform(x, y);
+        if (slot.row >= num_rows || slot.x >= dma_width)
           continue;
         // A later pixel on the same slot replaces an earlier one, as in draw_pixels()
-        map_[((size_t(slot.row) * dma_width + slot.column) * 2) + (slot.is_lower ? 1 : 0)] = uint16_t((y * width) + x);
+        map_[((size_t(slot.row) * dma_width + slot.x) * 2) + (slot.is_lower ? 1 : 0)] = uint16_t((y * width) + x);
       }
     }
     num_rows_ = num_rows;

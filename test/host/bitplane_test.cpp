@@ -83,23 +83,19 @@ std::vector<uint8_t> image(int w, int h, int stride, bool noise, uint32_t seed) 
   return pixels;
 }
 
-// The whole frame by GdmaFrameWriter, from the same starting bytes as the reference: the slots found as draw_pixels()
-// finds them (gdma_dma.cpp builds its map the same way)
+// The whole frame by GdmaFrameWriter, from the same starting bytes as the reference, its map built from the backend's
+// transform_coordinate as gdma_dma.cpp builds it
 bool fast_matches(const Hub75Config &config, const std::vector<uint8_t> &start, const std::vector<uint8_t> &expected,
                   const std::vector<uint8_t> &pixels, uint16_t width, uint16_t height, const Format &f) {
   ReferenceTarget fast(config);
   fast.active() = start;
-  const bool identity =
-      fast.rotation_ == Hub75Rotation::ROTATE_0 && !fast.needs_layout_remap_ && !fast.needs_scan_remap_;
   GdmaFrameWriter writer;
   const bool built = writer.build(
       fast.rotation_, width, height, fast.num_rows_, fast.dma_width_, fast.bit_depth_, [&](uint16_t x, uint16_t y) {
-        return GdmaFrameWriter::slot_of(x, y, identity, fast.num_rows_, [&](uint16_t px, uint16_t py) {
-          return ReferenceTarget::transform(px, py, fast.rotation_, fast.needs_layout_remap_, fast.needs_scan_remap_,
-                                            fast.layout_, fast.scan_geometry_, fast.panel_width_, fast.panel_height_,
-                                            fast.layout_rows_, fast.layout_cols_, fast.virtual_width_,
-                                            fast.virtual_height_, fast.dma_width_, fast.num_rows_);
-        });
+        return ReferenceTarget::transform(x, y, fast.rotation_, fast.needs_layout_remap_, fast.needs_scan_remap_,
+                                          fast.layout_, fast.scan_geometry_, fast.panel_width_, fast.panel_height_,
+                                          fast.layout_rows_, fast.layout_cols_, fast.virtual_width_,
+                                          fast.virtual_height_, fast.dma_width_, fast.num_rows_);
       });
   if (!built || !writer.serves(fast.rotation_, width, height, fast.bit_depth_)) {
     std::fprintf(stderr, "  the writer does not serve this geometry\n");
