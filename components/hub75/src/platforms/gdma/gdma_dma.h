@@ -13,6 +13,7 @@
 #include "hub75_config.h"
 #include "hub75_internal.h"  // For Hub75FramebufferFormat
 #include "../platform_dma.h"
+#include "gdma_frame_writer.h"
 #include <cstddef>
 #include <variant>
 #include <esp_private/gdma.h>
@@ -165,6 +166,7 @@ class GdmaDma : public PlatformDma {
   // [0] = buffer A (always allocated), [1] = buffer B (nullptr if single-buffer mode)
   uint8_t *dma_buffers_[2];            // Raw buffer allocations (single calloc per buffer)
   RowBitPlaneBuffer *row_buffers_[2];  // Metadata arrays pointing into dma_buffers_
+  GdmaFrameWriter frame_writer_;       // Whole frames, in the order of the buffers (gdma_frame_writer.h)
   dma_descriptor_t *descriptors_[2];   // Descriptor chains (one per buffer)
 
   int front_idx_;   // DMA displays buffers[front_idx_]
