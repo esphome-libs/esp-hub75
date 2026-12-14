@@ -11,8 +11,9 @@
 #include <esp_idf_version.h>
 #include <soc/soc_caps.h>  // For SOC_PARLIO_SUPPORTED and SOC_PARLIO_TX_CLK_SUPPORT_GATING
 
-// Only compile for chips with PARLIO peripheral (ESP32-P4, ESP32-C6, etc.)
-#ifdef SOC_PARLIO_SUPPORTED
+// PARLIO backend: ESP32-P4 only (ESP32-C6 uses parlio_stream/parlio_stream_dma.cpp).
+// Guarded here because PlatformIO compiles every source under src/.
+#ifdef CONFIG_IDF_TARGET_ESP32P4
 
 #include "parlio_dma.h"
 #include "../../color/color_convert.h"  // For RGB565 scaling utilities
@@ -1119,4 +1120,4 @@ void ParlioDma::flip_buffer() {
 
 }  // namespace hub75
 
-#endif  // SOC_PARLIO_SUPPORTED
+#endif  // CONFIG_IDF_TARGET_ESP32P4
