@@ -18,5 +18,5 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Draw every case and compare with the witness
+      - name: Draw every case with the fast writer and the v0.4.0 loop
         run: make -C test/host check

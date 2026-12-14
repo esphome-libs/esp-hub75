@@ -31,7 +31,7 @@ def main():
     (HERE / "reference_draw.h").write_text(f"""\
 // The reference conversion: GdmaDma::draw_pixels ({SOURCE.name}, lines {start + 1}-{end + 1}), copied verbatim by
 // make_reference.py, its members read from a ReferenceTarget, with the backend's word layout (lines
-// {bits_start + 1}-{bits_end + 1}). The witness a faster conversion must match word for word. Do not edit: run
+// {bits_start + 1}-{bits_end + 1}). What GdmaFrameWriter must match, byte for byte. Do not edit: run
 // make_reference.py again on the release it stands for.
 #pragma once
 #include "target.h"

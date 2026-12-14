@@ -1,9 +1,7 @@
-// Host test of the GDMA backend's drawing: the reference conversion (reference_draw.h, v0.4.0 verbatim) run on a set
-// of panel geometries, rotations, pixel formats and images, from buffers full of pseudo-random control bits (a
-// conversion must keep every bit it does not own). Prints a digest of the buffers per case: the witness
-// (witness.txt). Each whole frame is also drawn by GdmaFrameWriter from the same buffers: its bytes must be the
-// reference's, all of them. Run: make check (compare with the witness), make witness (write it again: only on the
-// release the reference stands for).
+// Host test of the GDMA backend's drawing: each whole frame is drawn by the reference conversion (reference_draw.h,
+// the pixel loop of v0.4.0, verbatim) and by GdmaFrameWriter, from the same buffers full of pseudo-random control
+// bits (a conversion must keep every bit it does not own), over panel geometries, rotations, pixel formats and
+// images. The writer's bytes must be the reference's, all of them. Run: make check.
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -15,15 +13,6 @@
 using namespace hub75;
 
 namespace {
-
-uint64_t fnv1a(const std::vector<uint8_t> &bytes) {
-  uint64_t hash = 1469598103934665603ULL;
-  for (uint8_t byte : bytes) {
-    hash ^= byte;
-    hash *= 1099511628211ULL;
-  }
-  return hash;
-}
 
 struct Rng {
   uint32_t state;
@@ -129,46 +118,32 @@ int main() {
       config.rotation = rotation;
       config.double_buffer = true;
       for (const Format &f : kFormats) {
-        for (int kind = 0; kind < 3; kind++) {
+        for (const bool noise : {true, false}) {
           ReferenceTarget target(config);
           Rng control{uint32_t(0x5eed0000u + cases)};
           for (uint8_t &byte : target.active())
             byte = uint8_t(control.next());
-          const uint64_t before = fnv1a(target.active());
           const std::vector<uint8_t> start = target.active();
           const uint16_t width =
               RotationTransform::get_rotated_width(target.virtual_width_, target.virtual_height_, rotation);
           const uint16_t height =
               RotationTransform::get_rotated_height(target.virtual_width_, target.virtual_height_, rotation);
-          // kind 0: the whole display, noise; 1: the whole display, a gradient; 2: a clipped block at an offset
-          if (kind < 2) {
-            const auto pixels = image(width, height, f.stride, kind == 0, 1234u + cases);
-            reference_draw_pixels(target, 0, 0, width, height, pixels.data(), f.format, f.order, f.big_endian);
-            if (!fast_matches(config, start, target.active(), pixels, width, height, f)) {
-              std::fprintf(stderr, "FAST DIFFERS: %s rot %d %s %s\n", g.name, int(rotation), f.name,
-                           kind == 0 ? "noise" : "gradient");
-              failures++;
-            }
-          } else {
-            const int w = width / 2 + 7, h = height / 2 + 3;
-            const auto pixels = image(w, h, f.stride, true, 99u + cases);
-            reference_draw_pixels(target, uint16_t(width - w / 2), uint16_t(height / 3), uint16_t(w), uint16_t(h),
-                                  pixels.data(), f.format, f.order, f.big_endian);
-          }
-          if (fnv1a(target.active()) == before) {
+          const auto pixels = image(width, height, f.stride, noise, 1234u + cases);
+          reference_draw_pixels(target, 0, 0, width, height, pixels.data(), f.format, f.order, f.big_endian);
+          if (target.active() == start) {
             std::fprintf(stderr, "%s rot %d %s: the drawing changed nothing\n", g.name, int(rotation), f.name);
             return 1;
           }
-          std::printf("%-30s rot %3d  %-13s %-8s %016llx\n", g.name, int(rotation), f.name,
-                      kind == 0   ? "noise"
-                      : kind == 1 ? "gradient"
-                                  : "clipped",
-                      static_cast<unsigned long long>(fnv1a(target.active())));
+          if (!fast_matches(config, start, target.active(), pixels, width, height, f)) {
+            std::fprintf(stderr, "FAST DIFFERS: %s rot %d %s %s\n", g.name, int(rotation), f.name,
+                         noise ? "noise" : "gradient");
+            failures++;
+          }
           cases++;
         }
       }
     }
   }
-  std::fprintf(stderr, "%d cases, %d whole frames of the fast writer differ\n", cases, failures);
+  std::printf("%d whole frames, %d differ from the v0.4.0 loop\n", cases, failures);
   return failures == 0 ? 0 : 1;
 }

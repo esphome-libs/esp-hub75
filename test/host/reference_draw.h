@@ -1,6 +1,6 @@
 // The reference conversion: GdmaDma::draw_pixels (gdma_dma.cpp, lines 586-702), copied verbatim by
 // make_reference.py, its members read from a ReferenceTarget, with the backend's word layout (lines
-// 58-80). The witness a faster conversion must match word for word. Do not edit: run
+// 58-80). What GdmaFrameWriter must match, byte for byte. Do not edit: run
 // make_reference.py again on the release it stands for.
 #pragma once
 #include "target.h"
