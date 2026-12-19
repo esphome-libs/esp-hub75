@@ -12,6 +12,25 @@ extern "C" void hub75_s3_mask_fill(uint16_t *dst, size_t blocks,
 
 namespace hub75::simd {
 
+struct Rgb565Lut {
+  uint16_t red[32];
+  uint16_t green[64];
+  uint16_t blue[32];
+};
+
+inline void prepare_rgb565_lut(Rgb565Lut &prepared, const uint16_t *lut, bool lower) {
+  const unsigned shift = lower ? 3 : 0;
+  for (unsigned r = 0; r < 32; ++r) {
+    prepared.red[r] = lut[(r << 3) | (r >> 2)] << shift;
+  }
+  for (unsigned g = 0; g < 64; ++g) {
+    prepared.green[g] = lut[(g << 2) | (g >> 4)] << (shift + 1);
+  }
+  for (unsigned b = 0; b < 32; ++b) {
+    prepared.blue[b] = lut[(b << 3) | (b >> 2)] << (shift + 2);
+  }
+}
+
 inline void mask_fill(uint16_t *dst, size_t count, uint16_t keep, uint16_t value) {
   while (count && (reinterpret_cast<uintptr_t>(dst) & 15)) {
     *dst = (*dst & keep) | value;
@@ -36,28 +55,13 @@ inline void mask_fill(uint16_t *dst, size_t count, uint16_t keep, uint16_t value
 // 16-bit lane, and cross-lane spill from the 32-bit shifts misses RGB bits.
 template<unsigned Planes>
 inline void draw_rgb565_row(uint16_t *dst, size_t plane_stride, size_t count,
-                           const uint8_t *src, const uint16_t *lut, bool lower) {
+                           const uint8_t *src, const Rgb565Lut &lut, bool lower) {
   static_assert(Planes == 8 || Planes == 10);
   const unsigned shift = lower ? 3 : 0;
   const uint16_t masks[] = {static_cast<uint16_t>(1 << shift),
                             static_cast<uint16_t>(2 << shift),
                             static_cast<uint16_t>(4 << shift),
                             static_cast<uint16_t>(~(7 << shift))};
-
-  // Pre-shift and replicate bit patterns once per row into small L1-cached channel LUTs.
-  // 5-bit R and B have 32 values; 6-bit G has 64 values. Total table size is 128 halfwords (256 bytes).
-  uint16_t lut_r[32];
-  uint16_t lut_g[64];
-  uint16_t lut_b[32];
-  for (unsigned r = 0; r < 32; ++r) {
-    lut_r[r] = lut[(r << 3) | (r >> 2)] << shift;
-  }
-  for (unsigned g = 0; g < 64; ++g) {
-    lut_g[g] = lut[(g << 2) | (g >> 4)] << (shift + 1);
-  }
-  for (unsigned b = 0; b < 32; ++b) {
-    lut_b[b] = lut[(b << 3) | (b >> 2)] << (shift + 2);
-  }
 
   while (count) {
     const bool batch = count >= 8 && !(reinterpret_cast<uintptr_t>(dst) & 15);
@@ -68,27 +72,27 @@ inline void draw_rgb565_row(uint16_t *dst, size_t plane_stride, size_t count,
         const auto *p = reinterpret_cast<const uint16_t *>(src);
         for (size_t i = 0; i < 8; ++i) {
           const uint16_t pixel = p[i];
-          rgb[i] = lut_r[pixel >> 11];
-          rgb[8 + i] = lut_g[(pixel >> 5) & 63];
-          rgb[16 + i] = lut_b[pixel & 31];
+          rgb[i] = lut.red[pixel >> 11];
+          rgb[8 + i] = lut.green[(pixel >> 5) & 63];
+          rgb[16 + i] = lut.blue[pixel & 31];
         }
         src += 16;
       } else {
         for (size_t i = 0; i < 8; ++i) {
           const uint16_t pixel = src[0] | (uint16_t(src[1]) << 8);
           src += 2;
-          rgb[i] = lut_r[pixel >> 11];
-          rgb[8 + i] = lut_g[(pixel >> 5) & 63];
-          rgb[16 + i] = lut_b[pixel & 31];
+          rgb[i] = lut.red[pixel >> 11];
+          rgb[8 + i] = lut.green[(pixel >> 5) & 63];
+          rgb[16 + i] = lut.blue[pixel & 31];
         }
       }
       hub75_s3_update8(dst, plane_stride, Planes, rgb, masks);
     } else {
       const uint16_t pixel = src[0] | (uint16_t(src[1]) << 8);
       src += 2;
-      const uint16_t r_val = lut_r[pixel >> 11];
-      const uint16_t g_val = lut_g[(pixel >> 5) & 63];
-      const uint16_t b_val = lut_b[pixel & 31];
+      const uint16_t r_val = lut.red[pixel >> 11];
+      const uint16_t g_val = lut.green[(pixel >> 5) & 63];
+      const uint16_t b_val = lut.blue[pixel & 31];
       for (unsigned bit = 0; bit < Planes; ++bit) {
         auto *word = reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(dst) + bit * plane_stride);
         *word = (*word & masks[3]) | ((r_val >> bit) & masks[0]) |

@@ -13,6 +13,9 @@
 #include "hub75_config.h"
 #include "hub75_internal.h"  // For Hub75FramebufferFormat
 #include "../platform_dma.h"
+#ifdef HUB75_GDMA_SIMD
+#include "gdma_simd.h"
+#endif
 #include <cstddef>
 #include <variant>
 #include <esp_private/gdma.h>
@@ -161,6 +164,12 @@ class GdmaDma : public PlatformDma {
   Hub75Rotation rotation_;
 
   const uint16_t num_rows_;  // Computed: panel_height / 2
+
+#ifdef HUB75_GDMA_SIMD
+  // RGB565 expansion and gamma correction are invariant for the lifetime of
+  // the driver. Cache both HUB75 halves instead of rebuilding them per row.
+  simd::Rgb565Lut rgb565_lut_[2];
+#endif
 
   // Double buffering: Array + index architecture
   // [0] = buffer A (always allocated), [1] = buffer B (nullptr if single-buffer mode)

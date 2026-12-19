@@ -119,6 +119,10 @@ GdmaDma::GdmaDma(const Hub75Config &config)
   // Zero-copy architecture: DMA buffers ARE the display memory
   // Note: For four-scan panels, dma_width_ is doubled and num_rows_ is halved
   // to match the physical shift register layout
+#ifdef HUB75_GDMA_SIMD
+  simd::prepare_rgb565_lut(rgb565_lut_[0], lut_, false);
+  simd::prepare_rgb565_lut(rgb565_lut_[1], lut_, true);
+#endif
 }
 
 GdmaDma::~GdmaDma() { GdmaDma::shutdown(); }
@@ -624,9 +628,9 @@ HUB75_IRAM void GdmaDma::draw_pixels(uint16_t x, uint16_t y, uint16_t w, uint16_
       const uint16_t row = lower ? py - num_rows_ : py;
       auto *dst = reinterpret_cast<uint16_t *>(target_buffers[row].data) + x;
       if (bit_depth_ == 8) {
-        simd::draw_rgb565_row<8>(dst, bit_plane_stride, w, buffer + size_t(dy) * w * 2, lut_, lower);
+        simd::draw_rgb565_row<8>(dst, bit_plane_stride, w, buffer + size_t(dy) * w * 2, rgb565_lut_[lower], lower);
       } else {
-        simd::draw_rgb565_row<10>(dst, bit_plane_stride, w, buffer + size_t(dy) * w * 2, lut_, lower);
+        simd::draw_rgb565_row<10>(dst, bit_plane_stride, w, buffer + size_t(dy) * w * 2, rgb565_lut_[lower], lower);
       }
     }
     return;
