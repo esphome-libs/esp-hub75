@@ -178,6 +178,13 @@ class ParlioDma : public PlatformDma {
   float intensity_;
   bool transfer_started_;
 
+  struct Rgb565Lut {
+    uint16_t red[32];
+    uint16_t green[64];
+    uint16_t blue[32];
+  };
+  Rgb565Lut rgb565_lut_;
+
 #if HUB75_PPA_AVAILABLE
   ppa_client_handle_t ppa_srm_handle_;
   uint8_t *ppa_rgb888_buffer_;

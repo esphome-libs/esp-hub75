@@ -136,6 +136,15 @@ ParlioDma::ParlioDma(const Hub75Config &config)
   transmit_config_.bitscrambler_program = nullptr;
   transmit_config_.flags.queue_nonblocking = 1;
   transmit_config_.flags.loop_transmission = 0;  // Use manual chunked queueing
+  for (unsigned r = 0; r < 32; ++r) {
+    rgb565_lut_.red[r] = lut_[(r << 3) | (r >> 2)];
+  }
+  for (unsigned g = 0; g < 64; ++g) {
+    rgb565_lut_.green[g] = lut_[(g << 2) | (g >> 4)];
+  }
+  for (unsigned b = 0; b < 32; ++b) {
+    rgb565_lut_.blue[b] = lut_[(b << 3) | (b >> 2)];
+  }
 }
 
 ParlioDma::~ParlioDma() { ParlioDma::shutdown(); }
@@ -1022,63 +1031,105 @@ HUB75_IRAM void ParlioDma::draw_pixels(uint16_t x, uint16_t y, uint16_t w, uint1
 
   // Process each pixel
   const uint8_t *pixel_ptr = src_buffer;
-  for (uint16_t dy = 0; dy < effective_h; dy++) {
-    for (uint16_t dx = 0; dx < effective_w; dx++) {
-      uint16_t px = x + dx;
-      uint16_t py = y + dy;
-      uint16_t row;
-      bool is_lower;
-
-      // Fast path: identity transform (no rotation, standard layout, standard scan)
-      if (identity_transform) {
-        // Simple row/half calculation without modulo (subtraction is cheaper)
-        if (py < num_rows_) {
-          row = py;
-          is_lower = false;
+  if (identity_transform && src_format == Hub75PixelFormat::RGB565) {
+    for (uint16_t dy = 0; dy < effective_h; dy++) {
+      const uint16_t py = y + dy;
+      const bool is_lower = py >= num_rows_;
+      const uint16_t row = is_lower ? py - num_rows_ : py;
+      const uint16_t keep_mask = is_lower ? static_cast<uint16_t>(~RGB_LOWER_MASK) : static_cast<uint16_t>(~RGB_UPPER_MASK);
+      const unsigned r_shift = is_lower ? R2_BIT : R1_BIT;
+      const unsigned g_shift = is_lower ? G2_BIT : G1_BIT;
+      const unsigned b_shift = is_lower ? B2_BIT : B1_BIT;
+      BitPlaneBuffer *row_planes = target_buffers + (row * bit_depth_);
+      const bool aligned_le = !src_big_endian && ((reinterpret_cast<uintptr_t>(pixel_ptr) & 1u) == 0);
+      for (uint16_t dx = 0; dx < effective_w; dx++) {
+        const uint16_t px = x + dx;
+        uint16_t rgb565;
+        if (aligned_le) {
+          rgb565 = *reinterpret_cast<const uint16_t *>(pixel_ptr);
+        } else if (src_big_endian) {
+          rgb565 = (uint16_t(pixel_ptr[0]) << 8) | pixel_ptr[1];
         } else {
-          row = py - num_rows_;
-          is_lower = true;
+          rgb565 = (uint16_t(pixel_ptr[1]) << 8) | pixel_ptr[0];
         }
-      } else {
-        // Full coordinate transformation pipeline
-        auto transformed = transform_coordinate(px, py, effective_rotation, needs_layout_remap_, needs_scan_remap_,
-                                                layout_, scan_wiring_, panel_width_, panel_height_, layout_rows_,
-                                                layout_cols_, virtual_width_, virtual_height_, dma_width_, num_rows_);
-        px = transformed.x;
-        row = transformed.row;
-        is_lower = transformed.is_lower;
+        pixel_ptr += 2;
+        const uint16_t r_corrected = rgb565_lut_.red[rgb565 >> 11];
+        const uint16_t g_corrected = rgb565_lut_.green[(rgb565 >> 5) & 0x3F];
+        const uint16_t b_corrected = rgb565_lut_.blue[rgb565 & 0x1F];
+        for (int bit = 0; bit < bit_depth_; bit++) {
+          uint16_t *data = row_planes[bit].data;
+          const uint16_t r_bit = (r_corrected >> bit) & 1;
+          const uint16_t g_bit = (g_corrected >> bit) & 1;
+          const uint16_t b_bit = (b_corrected >> bit) & 1;
+          data[px] = (data[px] & keep_mask) | (r_bit << r_shift) | (g_bit << g_shift) | (b_bit << b_shift);
+        }
       }
+    }
+  } else if (identity_transform) {
+    for (uint16_t dy = 0; dy < effective_h; dy++) {
+      const uint16_t py = y + dy;
+      const bool is_lower = py >= num_rows_;
+      const uint16_t row = is_lower ? py - num_rows_ : py;
+      const uint16_t keep_mask = is_lower ? static_cast<uint16_t>(~RGB_LOWER_MASK) : static_cast<uint16_t>(~RGB_UPPER_MASK);
+      const unsigned r_shift = is_lower ? R2_BIT : R1_BIT;
+      const unsigned g_shift = is_lower ? G2_BIT : G1_BIT;
+      const unsigned b_shift = is_lower ? B2_BIT : B1_BIT;
+      BitPlaneBuffer *row_planes = target_buffers + (row * bit_depth_);
+      for (uint16_t dx = 0; dx < effective_w; dx++) {
+        const uint16_t px = x + dx;
 
-      // Extract RGB888 from pixel format (always_inline will inline the switch)
-      uint8_t r8 = 0, g8 = 0, b8 = 0;
-      extract_rgb888_from_format(pixel_ptr, 0, src_format, src_color_order, src_big_endian, r8, g8, b8);
-      pixel_ptr += pixel_stride;
+        // Extract RGB888 from pixel format (always_inline will inline the switch)
+        uint8_t r8 = 0, g8 = 0, b8 = 0;
+        extract_rgb888_from_format(pixel_ptr, 0, src_format, src_color_order, src_big_endian, r8, g8, b8);
+        pixel_ptr += pixel_stride;
 
-      // Apply LUT correction
-      const uint16_t r_corrected = lut_[r8];
-      const uint16_t g_corrected = lut_[g8];
-      const uint16_t b_corrected = lut_[b8];
+        // Apply LUT correction
+        const uint16_t r_corrected = lut_[r8];
+        const uint16_t g_corrected = lut_[g8];
+        const uint16_t b_corrected = lut_[b8];
 
-      // Pre-compute base index for this row's bit planes
-      const int row_base_idx = row * bit_depth_;
-
-      // Branchless bit-plane update using shift+and
-      // PARLIO bit layout: [CLK_GATE(15)|ADDR(14-11)|--|LAT(9)|OE(8)|--|--|R2(4)|R1(5)|G2(2)|G1(3)|B2(0)|B1(1)]
-      for (int bit = 0; bit < bit_depth_; bit++) {
-        BitPlaneBuffer &bp = target_buffers[row_base_idx + bit];
-
-        // Extract single bits (0 or 1) without branches using shift+and
-        const uint16_t r_bit = (r_corrected >> bit) & 1;
-        const uint16_t g_bit = (g_corrected >> bit) & 1;
-        const uint16_t b_bit = (b_corrected >> bit) & 1;
-
-        uint16_t word = bp.data[px];
-        if (is_lower) {
-          word = (word & ~RGB_LOWER_MASK) | (r_bit << R2_BIT) | (g_bit << G2_BIT) | (b_bit << B2_BIT);
-        } else {
-          word = (word & ~RGB_UPPER_MASK) | (r_bit << R1_BIT) | (g_bit << G1_BIT) | (b_bit << B1_BIT);
+        // Branchless bit-plane update using hoisted mask/shifts
+        // PARLIO bit layout: [CLK_GATE(15)|ADDR(14-11)|--|LAT(9)|OE(8)|--|--|R2(4)|R1(5)|G2(2)|G1(3)|B2(0)|B1(1)]
+        for (int bit = 0; bit < bit_depth_; bit++) {
+          uint16_t *data = row_planes[bit].data;
+          const uint16_t r_bit = (r_corrected >> bit) & 1;
+          const uint16_t g_bit = (g_corrected >> bit) & 1;
+          const uint16_t b_bit = (b_corrected >> bit) & 1;
+          data[px] = (data[px] & keep_mask) | (r_bit << r_shift) | (g_bit << g_shift) | (b_bit << b_shift);
         }
-        bp.data[px] = word;
+      }
+    }
+  } else {
+    for (uint16_t dy = 0; dy < effective_h; dy++) {
+      for (uint16_t dx = 0; dx < effective_w; dx++) {
+        auto transformed = transform_coordinate(x + dx, y + dy, effective_rotation, needs_layout_remap_,
+                                                needs_scan_remap_, layout_, scan_wiring_, panel_width_, panel_height_,
+                                                layout_rows_, layout_cols_, virtual_width_, virtual_height_, dma_width_,
+                                                num_rows_);
+        const uint16_t px = transformed.x;
+        const uint16_t row = transformed.row;
+        const bool is_lower = transformed.is_lower;
+
+        uint8_t r8 = 0, g8 = 0, b8 = 0;
+        extract_rgb888_from_format(pixel_ptr, 0, src_format, src_color_order, src_big_endian, r8, g8, b8);
+        pixel_ptr += pixel_stride;
+
+        const uint16_t r_corrected = lut_[r8];
+        const uint16_t g_corrected = lut_[g8];
+        const uint16_t b_corrected = lut_[b8];
+
+        const uint16_t keep_mask = is_lower ? static_cast<uint16_t>(~RGB_LOWER_MASK) : static_cast<uint16_t>(~RGB_UPPER_MASK);
+        const unsigned r_shift = is_lower ? R2_BIT : R1_BIT;
+        const unsigned g_shift = is_lower ? G2_BIT : G1_BIT;
+        const unsigned b_shift = is_lower ? B2_BIT : B1_BIT;
+        BitPlaneBuffer *row_planes = target_buffers + (row * bit_depth_);
+        for (int bit = 0; bit < bit_depth_; bit++) {
+          uint16_t *data = row_planes[bit].data;
+          const uint16_t r_bit = (r_corrected >> bit) & 1;
+          const uint16_t g_bit = (g_corrected >> bit) & 1;
+          const uint16_t b_bit = (b_corrected >> bit) & 1;
+          data[px] = (data[px] & keep_mask) | (r_bit << r_shift) | (g_bit << g_shift) | (b_bit << b_shift);
+        }
       }
     }
   }
