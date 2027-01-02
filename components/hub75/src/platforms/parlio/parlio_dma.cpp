@@ -26,6 +26,8 @@
 #include <driver/gpio.h>
 #include <esp_heap_caps.h>
 #include <esp_cache.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
 static const char *const TAG = "ParlioDma";
 
@@ -40,6 +42,25 @@ static const char *const TAG = "ParlioDma";
 #endif
 
 namespace hub75 {
+
+// Lives in internal RAM because the PARLIO ISR callback may run while the
+// flash cache is unavailable.
+struct ParlioSwitchContext {
+  volatile uint32_t sequence;
+};
+
+static HUB75_IRAM bool parlio_buffer_switched_cb(parlio_tx_unit_handle_t tx_unit,
+                                                const parlio_tx_buffer_switched_event_data_t *edata, void *user_data) {
+  (void) tx_unit;
+  (void) edata;
+  auto *ctx = static_cast<ParlioSwitchContext *>(user_data);
+  if (ctx) {
+    // 32-bit aligned store on the RISC-V target is atomic with respect to the
+    // drawing task polling it.
+    ctx->sequence = ctx->sequence + 1;
+  }
+  return false;
+}
 
 // HUB75 16-bit word layout for PARLIO peripheral
 // Bit layout: [CLK|ADDR(5-bit)|LAT|OE|--|--|R1|R2|G1|G2|B1|B2]
@@ -154,6 +175,25 @@ bool ParlioDma::init() {
     return false;
   }
 
+  // Register the buffer-switch callback so flip_buffer() can wait until the
+  // DMA engine has actually latched the new front buffer before the old one is
+  // reused for drawing.
+  switch_ctx_ = static_cast<ParlioSwitchContext *>(
+      heap_caps_calloc(1, sizeof(ParlioSwitchContext), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+  if (switch_ctx_) {
+    parlio_tx_event_callbacks_t cbs = {};
+    cbs.on_buffer_switched = parlio_buffer_switched_cb;
+    esp_err_t cb_err = parlio_tx_unit_register_event_callbacks(tx_unit_, &cbs, switch_ctx_);
+    if (cb_err != ESP_OK) {
+      ESP_LOGW(TAG, "Failed to register buffer-switch callback: %s (double-buffer flip will not wait for vblank)",
+               esp_err_to_name(cb_err));
+      heap_caps_free(switch_ctx_);
+      switch_ctx_ = nullptr;
+    }
+  } else {
+    ESP_LOGW(TAG, "Failed to allocate buffer-switch context (double-buffer flip will not wait for vblank)");
+  }
+
   ESP_LOGI(TAG, "PARLIO TX unit created, setting up DMA buffers...");
 
   // Allocate row buffers with BCM padding
@@ -196,6 +236,11 @@ void ParlioDma::shutdown() {
     parlio_tx_unit_disable(tx_unit_);
     parlio_del_tx_unit(tx_unit_);
     tx_unit_ = nullptr;
+  }
+
+  if (switch_ctx_) {
+    heap_caps_free(switch_ctx_);
+    switch_ctx_ = nullptr;
   }
 
   // Free all allocated resources (using array structure)
@@ -360,20 +405,20 @@ void ParlioDma::calculate_bcm_timings() {
   int actual_hz = 0;
 
   while (true) {
-    // Calculate transmissions per row with current transition bit
-    int transmissions = bit_depth_;  // Base: all bits shown once
-
-    // Add BCM repetitions for bits above transition
-    for (int i = lsbMsbTransitionBit_ + 1; i < bit_depth_; i++) {
-      transmissions += (1 << (i - lsbMsbTransitionBit_ - 1));
+    // PARLIO encodes BCM in the word length of each bit plane: pixel words
+    // plus the per-plane padding returned by calculate_bcm_padding_for().
+    // Using only (transmissions * dma_width) ignored the padding, which
+    // significantly overestimated the refresh rate and could pick a
+    // transition bit whose real refresh was below min_refresh_rate.
+    size_t words_per_row = 0;
+    for (int bit = 0; bit < bit_depth_; ++bit) {
+      words_per_row += dma_width_ + calculate_bcm_padding_for(bit, lsbMsbTransitionBit_);
     }
+    const double time_per_frame_us =
+        (static_cast<double>(words_per_row) * num_rows_ * 1000000.0) / static_cast<double>(actual_clock_hz_);
+    actual_hz = static_cast<int>(1000000.0 / time_per_frame_us);
 
-    // Calculate refresh rate
-    const float time_per_row_us = transmissions * buffer_time_us;
-    const float time_per_frame_us = time_per_row_us * num_rows_;
-    actual_hz = (int) (1000000.0f / time_per_frame_us);
-
-    ESP_LOGD(TAG, "Testing lsbMsbTransitionBit=%d: %d transmissions/row, %d Hz", lsbMsbTransitionBit_, transmissions,
+    ESP_LOGD(TAG, "Testing lsbMsbTransitionBit=%d: %zu words/row, %d Hz", lsbMsbTransitionBit_, words_per_row,
              actual_hz);
 
     if (actual_hz >= target_hz)
@@ -396,30 +441,34 @@ void ParlioDma::calculate_bcm_timings() {
   }
 }
 
-size_t ParlioDma::calculate_bcm_padding(uint8_t bit_plane) {
+size_t ParlioDma::calculate_bcm_padding_for(uint8_t bit_plane, uint8_t transition_bit) const {
   // Calculate padding words to achieve BCM timing
   // On chips with clock gating: padding words have MSB=0 (clock disabled), panel displays during this time
   // On chips without clock gating: padding still needed, BCM timing via buffer length
 
   const size_t base_padding = config_.latch_blanking;
 
-  if (bit_plane <= lsbMsbTransitionBit_) {
+  // Guard against malformed configs where latch_blanking exceeds the row.
+  const size_t base_display = (dma_width_ > base_padding) ? (dma_width_ - base_padding) : 0;
+
+  if (bit_plane <= transition_bit) {
     // LSB bits: give them same padding as first MSB bit (repetitions=1)
     // This provides enough room for smooth brightness control on dark colors
     // Without this, LSB bits have only 2-3 words available, causing severe banding
-    const size_t base_display = dma_width_ - base_padding;
     return base_padding + base_display;
-  } else {
-    // MSB bits: exponential BCM scaling
-    // Repetition count from GDMA: (1 << (bit - lsbMsbTransitionBit - 1))
-    // We add padding words proportional to the repetition count
-    const size_t repetitions = (1 << (bit_plane - lsbMsbTransitionBit_ - 1));
-
-    // Padding = base_padding + (repetitions × base_display)
-    // Match GDMA's calculation: scale (dma_width - latch_blanking), not dma_width
-    const size_t base_display = dma_width_ - base_padding;
-    return base_padding + (repetitions * base_display);
   }
+
+  // MSB bits: exponential BCM scaling
+  // Repetition count from GDMA: (1 << (bit - transition - 1))
+  const size_t repetitions = size_t{1} << (bit_plane - transition_bit - 1);
+
+  // Padding = base_padding + (repetitions × base_display)
+  // Match GDMA's calculation: scale (dma_width - latch_blanking), not dma_width
+  return base_padding + (repetitions * base_display);
+}
+
+size_t ParlioDma::calculate_bcm_padding(uint8_t bit_plane) {
+  return calculate_bcm_padding_for(bit_plane, lsbMsbTransitionBit_);
 }
 
 bool ParlioDma::allocate_row_buffers() {
@@ -901,6 +950,76 @@ HUB75_IRAM void ParlioDma::draw_pixels(uint16_t x, uint16_t y, uint16_t w, uint1
   // Check if we can use identity fast path (no coordinate transforms needed)
   const bool identity_transform = (rotation_ == Hub75Rotation::ROTATE_0) && !needs_layout_remap_ && !needs_scan_remap_;
 
+  // Fast path for a full-frame RGB565 update with an identity transform.
+  //
+  // This is the path used by the Matrix virtual/canvas layers on every refresh.
+  // Each DMA word contains both halves of a row (upper R1/G1/B1 and lower
+  // R2/G2/B2), so both source halves are processed together. Because the fast
+  // path rewrites the complete pixel section of every bit plane, the control
+  // bits are regenerated from the known row/word layout instead of loading
+  // every destination word from PSRAM for a read-modify-write cycle.
+  if (identity_transform && format == Hub75PixelFormat::RGB565 && !big_endian && x == 0 && y == 0 &&
+      w == virtual_width_ && h == virtual_height_ && w == dma_width_ && h == 2 * num_rows_ &&
+      config_.row_decoder != Hub75RowDecoder::SM5368 && ((uintptr_t) buffer & 1u) == 0) {
+    uint16_t r_lut[32];
+    uint16_t g_lut[64];
+    uint16_t b_lut[32];
+    for (int i = 0; i < 32; ++i)
+      r_lut[i] = lut_[scale_5bit_to_8bit(static_cast<uint8_t>(i))];
+    for (int i = 0; i < 64; ++i)
+      g_lut[i] = lut_[scale_6bit_to_8bit(static_cast<uint8_t>(i))];
+    for (int i = 0; i < 32; ++i)
+      b_lut[i] = lut_[scale_5bit_to_8bit(static_cast<uint8_t>(i))];
+
+    const uint16_t *src = reinterpret_cast<const uint16_t *>(buffer);
+#ifdef SOC_PARLIO_TX_CLK_SUPPORT_GATING
+    const uint16_t clk_gate_bit = (1u << CLK_GATE_BIT);
+#else
+    const uint16_t clk_gate_bit = 0;
+#endif
+
+    for (int row = 0; row < num_rows_; ++row) {
+      const uint16_t row_addr = row_address_bits(config_.row_decoder, row, num_rows_);
+      const uint16_t ctrl_base = static_cast<uint16_t>((row_addr << ADDR_SHIFT) | (1u << OE_BIT) | clk_gate_bit);
+      const int row_base_idx = row * bit_depth_;
+      uint16_t *plane_ptrs[HUB75_BIT_DEPTH];
+      for (int bit = 0; bit < bit_depth_; ++bit) {
+        plane_ptrs[bit] = target_buffers[row_base_idx + bit].data;
+      }
+
+      const uint16_t *upper_src = src + static_cast<size_t>(row) * w;
+      const uint16_t *lower_src = src + static_cast<size_t>(row + num_rows_) * w;
+
+      for (uint16_t px = 0; px < w; ++px) {
+        const uint16_t cu = upper_src[px];
+        const uint16_t cl = lower_src[px];
+
+        const uint16_t ru = r_lut[(cu >> 11) & 0x1F];
+        const uint16_t gu = g_lut[(cu >> 5) & 0x3F];
+        const uint16_t bu = b_lut[cu & 0x1F];
+        const uint16_t rl = r_lut[(cl >> 11) & 0x1F];
+        const uint16_t gl = g_lut[(cl >> 5) & 0x3F];
+        const uint16_t bl = b_lut[cl & 0x1F];
+
+        const uint16_t ctrl =
+            static_cast<uint16_t>(ctrl_base | ((px == w - 1) ? (1u << LAT_BIT) : 0u));
+        uint16_t mask = 1;
+        for (int bit = 0; bit < bit_depth_; ++bit, mask <<= 1) {
+          const uint16_t pat = static_cast<uint16_t>(
+              ((ru & mask) ? (1u << R1_BIT) : 0u) | ((gu & mask) ? (1u << G1_BIT) : 0u) |
+              ((bu & mask) ? (1u << B1_BIT) : 0u) | ((rl & mask) ? (1u << R2_BIT) : 0u) |
+              ((gl & mask) ? (1u << G2_BIT) : 0u) | ((bl & mask) ? (1u << B2_BIT) : 0u));
+          plane_ptrs[bit][px] = static_cast<uint16_t>(ctrl | pat);
+        }
+      }
+    }
+
+    if (!is_double_buffered_) {
+      flush_cache_to_dma(active_idx_);
+    }
+    return;
+  }
+
   // Process each pixel
   const uint8_t *pixel_ptr = buffer;
   for (uint16_t dy = 0; dy < h; dy++) {
@@ -1103,18 +1222,41 @@ void ParlioDma::flip_buffer() {
     return;
   }
 
-  // Flush CPU cache for active buffer BEFORE swap (buffer we were drawing to)
-  // Only needed in double buffer mode (draw/clear skip flush, defer to here)
-  flush_cache_to_dma(active_idx_);
-
   // Swap indices (front ↔ active)
   std::swap(front_idx_, active_idx_);
 
-  // Queue new front buffer (hardware switches seamlessly after current frame)
+  // Queue new front buffer (hardware switches seamlessly after current frame).
+  // parlio_tx_unit_transmit() already write-backs the payload to the DMA
+  // memory, so an extra full-buffer cache flush here is redundant.
+  const uint32_t seq_before = switch_ctx_ ? switch_ctx_->sequence : 0;
   size_t total_bits = total_buffer_bytes_ * 8;
   esp_err_t err = parlio_tx_unit_transmit(tx_unit_, dma_buffers_[front_idx_], total_bits, &transmit_config_);
   if (err != ESP_OK) {
+    // The new buffer was not mounted; keep the previous buffer as active so
+    // the CPU does not draw into the buffer the DMA is still scanning.
+    std::swap(front_idx_, active_idx_);
     ESP_LOGW(TAG, "flip_buffer: Failed to queue buffer: %s", esp_err_to_name(err));
+    return;
+  }
+
+  // Wait until the DMA engine has actually latched the new front buffer before
+  // returning. Without this the CPU starts drawing the next frame into the old
+  // front buffer while the display may still be scanning it (tearing / mixed
+  // frames), and a second flip could overwrite the mounted link before the
+  // pending switch happened.
+  if (switch_ctx_ && transfer_started_) {
+    const uint64_t frame_us = (static_cast<uint64_t>(total_buffer_bytes_ / sizeof(uint16_t)) * 1000000ull) /
+                              static_cast<uint64_t>(actual_clock_hz_);
+    const uint32_t timeout_ms = static_cast<uint32_t>(std::max<uint64_t>(20, (frame_us * 3) / 1000));
+    const TickType_t start_tick = xTaskGetTickCount();
+    const TickType_t timeout_ticks = pdMS_TO_TICKS(timeout_ms);
+    while (switch_ctx_->sequence == seq_before) {
+      if ((xTaskGetTickCount() - start_tick) >= timeout_ticks) {
+        ESP_LOGW(TAG, "flip_buffer: timed out waiting for DMA buffer switch (%u ms)", (unsigned)timeout_ms);
+        break;
+      }
+      vTaskDelay(1);
+    }
   }
 }
 

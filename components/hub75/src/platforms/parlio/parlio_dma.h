@@ -18,6 +18,8 @@
 
 namespace hub75 {
 
+struct ParlioSwitchContext;
+
 /**
  * @brief PARLIO TX implementation for HUB75 (ESP32-P4/C6)
  *
@@ -72,6 +74,7 @@ class ParlioDma : public PlatformDma {
   void flush_cache_to_dma(int buffer_idx);
   bool build_transaction_queue();
   void calculate_bcm_timings();
+  size_t calculate_bcm_padding_for(uint8_t bit_plane, uint8_t transition_bit) const;
   size_t calculate_bcm_padding(uint8_t bit_plane);
 
   inline void set_clock_enable(uint16_t &word, bool enable) { word = enable ? (word | 0x8000) : (word & 0x7FFF); }
@@ -117,6 +120,11 @@ class ParlioDma : public PlatformDma {
   uint8_t basis_brightness_;
   float intensity_;
   bool transfer_started_;
+
+  // Set when PARLIO reports that a pending loop buffer switch was latched by
+  // the DMA engine. Used to keep flip_buffer() from handing the old front
+  // buffer back to the CPU while the display is still scanning it.
+  ParlioSwitchContext *switch_ctx_ = nullptr;
 };
 
 }  // namespace hub75
