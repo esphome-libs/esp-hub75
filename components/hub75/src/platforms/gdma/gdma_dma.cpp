@@ -639,72 +639,91 @@ HUB75_IRAM void GdmaDma::draw_pixels(uint16_t x, uint16_t y, uint16_t w, uint16_
 
   // Process each pixel
   const uint8_t *pixel_ptr = buffer;
-  for (uint16_t dy = 0; dy < h; dy++) {
-    for (uint16_t dx = 0; dx < w; dx++) {
-      uint16_t px = x + dx;
-      uint16_t py = y + dy;
-      uint16_t row;
-      bool is_lower;
-
-      HUB75_PROFILE_BEGIN();
-
-      // Fast path: identity transform (no rotation, standard layout, standard scan)
-      if (identity_transform) {
-        // Simple row/half calculation without modulo (subtraction is cheaper)
-        if (py < num_rows_) {
-          row = py;
-          is_lower = false;
-        } else {
-          row = py - num_rows_;
-          is_lower = true;
-        }
-      } else {
-        // Full coordinate transformation pipeline
-        auto transformed = transform_coordinate(px, py, rotation_, needs_layout_remap_, needs_scan_remap_, layout_,
-                                                scan_wiring_, panel_width_, panel_height_, layout_rows_, layout_cols_,
-                                                virtual_width_, virtual_height_, dma_width_, num_rows_);
-        px = transformed.x;
-        row = transformed.row;
-        is_lower = transformed.is_lower;
-      }
-
-      HUB75_PROFILE_STAGE(PROFILE_TRANSFORM);
-
-      // Extract RGB888 from pixel format (always_inline will inline the switch)
-      uint8_t r8 = 0, g8 = 0, b8 = 0;
-      extract_rgb888_from_format(pixel_ptr, 0, format, color_order, big_endian, r8, g8, b8);
-      pixel_ptr += pixel_stride;
-
-      HUB75_PROFILE_STAGE(PROFILE_EXTRACT);
-
-      // Apply LUT correction
-      const uint16_t r_corrected = lut_[r8];
-      const uint16_t g_corrected = lut_[g8];
-      const uint16_t b_corrected = lut_[b8];
-
-      HUB75_PROFILE_STAGE(PROFILE_LUT);
-
-      // Branchless bit-plane update using shift+and (avoids ternary branches on Xtensa)
+  if (identity_transform) {
+    for (uint16_t dy = 0; dy < h; dy++) {
+      const uint16_t py = y + dy;
+      const bool is_lower = py >= num_rows_;
+      const uint16_t row = is_lower ? py - num_rows_ : py;
+      const uint16_t keep_mask = is_lower ? static_cast<uint16_t>(~RGB_LOWER_MASK) : static_cast<uint16_t>(~RGB_UPPER_MASK);
+      const unsigned r_shift = is_lower ? R2_BIT : R1_BIT;
+      const unsigned g_shift = is_lower ? G2_BIT : G1_BIT;
+      const unsigned b_shift = is_lower ? B2_BIT : B1_BIT;
       uint8_t *base_ptr = target_buffers[row].data;
-      for (int bit = 0; bit < bit_depth_; bit++) {
-        uint16_t *buf = (uint16_t *) (base_ptr + (bit * bit_plane_stride));
+      for (uint16_t dx = 0; dx < w; dx++) {
+        const uint16_t px = x + dx;
 
-        // Extract single bits (0 or 1) without branches using shift+and
-        const uint16_t r_bit = (r_corrected >> bit) & 1;
-        const uint16_t g_bit = (g_corrected >> bit) & 1;
-        const uint16_t b_bit = (b_corrected >> bit) & 1;
+        HUB75_PROFILE_BEGIN();
+        HUB75_PROFILE_STAGE(PROFILE_TRANSFORM);
 
-        uint16_t word = buf[px];
-        if (is_lower) {
-          word = (word & ~RGB_LOWER_MASK) | (r_bit << R2_BIT) | (g_bit << G2_BIT) | (b_bit << B2_BIT);
-        } else {
-          word = (word & ~RGB_UPPER_MASK) | (r_bit << R1_BIT) | (g_bit << G1_BIT) | (b_bit << B1_BIT);
+        // Extract RGB888 from pixel format (always_inline will inline the switch)
+        uint8_t r8 = 0, g8 = 0, b8 = 0;
+        extract_rgb888_from_format(pixel_ptr, 0, format, color_order, big_endian, r8, g8, b8);
+        pixel_ptr += pixel_stride;
+
+        HUB75_PROFILE_STAGE(PROFILE_EXTRACT);
+
+        // Apply LUT correction
+        const uint16_t r_corrected = lut_[r8];
+        const uint16_t g_corrected = lut_[g8];
+        const uint16_t b_corrected = lut_[b8];
+
+        HUB75_PROFILE_STAGE(PROFILE_LUT);
+
+        // Branchless bit-plane update using hoisted mask/shifts
+        for (int bit = 0; bit < bit_depth_; bit++) {
+          uint16_t *buf = (uint16_t *) (base_ptr + (bit * bit_plane_stride));
+          const uint16_t r_bit = (r_corrected >> bit) & 1;
+          const uint16_t g_bit = (g_corrected >> bit) & 1;
+          const uint16_t b_bit = (b_corrected >> bit) & 1;
+          buf[px] = (buf[px] & keep_mask) | (r_bit << r_shift) | (g_bit << g_shift) | (b_bit << b_shift);
         }
-        buf[px] = word;
-      }
 
-      HUB75_PROFILE_STAGE(PROFILE_BITPLANE);
-      HUB75_PROFILE_PIXEL();
+        HUB75_PROFILE_STAGE(PROFILE_BITPLANE);
+        HUB75_PROFILE_PIXEL();
+      }
+    }
+  } else {
+    for (uint16_t dy = 0; dy < h; dy++) {
+      for (uint16_t dx = 0; dx < w; dx++) {
+        HUB75_PROFILE_BEGIN();
+
+        auto transformed = transform_coordinate(x + dx, y + dy, rotation_, needs_layout_remap_, needs_scan_remap_,
+                                                layout_, scan_wiring_, panel_width_, panel_height_, layout_rows_,
+                                                layout_cols_, virtual_width_, virtual_height_, dma_width_, num_rows_);
+        const uint16_t px = transformed.x;
+        const uint16_t row = transformed.row;
+        const bool is_lower = transformed.is_lower;
+
+        HUB75_PROFILE_STAGE(PROFILE_TRANSFORM);
+
+        uint8_t r8 = 0, g8 = 0, b8 = 0;
+        extract_rgb888_from_format(pixel_ptr, 0, format, color_order, big_endian, r8, g8, b8);
+        pixel_ptr += pixel_stride;
+
+        HUB75_PROFILE_STAGE(PROFILE_EXTRACT);
+
+        const uint16_t r_corrected = lut_[r8];
+        const uint16_t g_corrected = lut_[g8];
+        const uint16_t b_corrected = lut_[b8];
+
+        HUB75_PROFILE_STAGE(PROFILE_LUT);
+
+        const uint16_t keep_mask = is_lower ? static_cast<uint16_t>(~RGB_LOWER_MASK) : static_cast<uint16_t>(~RGB_UPPER_MASK);
+        const unsigned r_shift = is_lower ? R2_BIT : R1_BIT;
+        const unsigned g_shift = is_lower ? G2_BIT : G1_BIT;
+        const unsigned b_shift = is_lower ? B2_BIT : B1_BIT;
+        uint8_t *base_ptr = target_buffers[row].data;
+        for (int bit = 0; bit < bit_depth_; bit++) {
+          uint16_t *buf = (uint16_t *) (base_ptr + (bit * bit_plane_stride));
+          const uint16_t r_bit = (r_corrected >> bit) & 1;
+          const uint16_t g_bit = (g_corrected >> bit) & 1;
+          const uint16_t b_bit = (b_corrected >> bit) & 1;
+          buf[px] = (buf[px] & keep_mask) | (r_bit << r_shift) | (g_bit << g_shift) | (b_bit << b_shift);
+        }
+
+        HUB75_PROFILE_STAGE(PROFILE_BITPLANE);
+        HUB75_PROFILE_PIXEL();
+      }
     }
   }
 }

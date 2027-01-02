@@ -14,24 +14,22 @@ hub75_s3_update8:
     ee.vld.128.ip q0, a5, 16
     ee.vld.128.ip q1, a5, 16
     ee.vld.128.ip q2, a5, 16
-    mov a8, a6
-    addi a7, a6, 2
-    ee.vldbc.16.ip q4, a7, 2
-    ee.vldbc.16.ip q5, a7, 2
+    ee.vldbc.16.ip q4, a6, 6
+    ee.vldbc.16 q5, a6
     movi a10, 1
     wsr.sar a10
 1:
     ee.vld.128.ip q6, a2, 0
-    ee.vldbc.16 q3, a8
-    ee.andq q7, q0, q3
-    ee.andq q3, q1, q4
-    ee.orq q7, q7, q3
-    ee.andq q3, q2, q5
-    ee.orq q7, q7, q3
-    ee.vldbc.16 q3, a7
-    ee.andq q6, q6, q3
-    ee.orq q7, q7, q6
-    ee.vst.128.xp q7, a2, a3
+    ee.andq q6, q6, q5
+    ee.andq q7, q0, q4
+    ee.orq q6, q6, q7
+    ee.vadds.s16 q3, q4, q4
+    ee.andq q7, q1, q3
+    ee.orq q6, q6, q7
+    ee.vadds.s16 q3, q3, q3
+    ee.andq q7, q2, q3
+    ee.orq q6, q6, q7
+    ee.vst.128.xp q6, a2, a3
     // Over at most ten planes, spill between 16-bit lanes stays above bit 6.
     // Channel masks select only bits 0..5, so 32-bit shifts are sufficient.
     ee.vsr.32 q0, q0
